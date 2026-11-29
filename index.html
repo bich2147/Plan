@@ -928,3 +928,21 @@ const firebaseConfig = {
         updatedBy: currentUser
       };
       await updateDoc(doc(db, "hangoutMonths", getMonthId(currentYear, currentMonth)), { decision }).catch(async () => {
+        await setDoc(doc(db, "hangoutMonths", getMonthId(currentYear, currentMonth)), { decision }, { merge: true });
+      });
+    };
+
+    document.getElementById("copySummaryBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(summaryBoxEl.textContent);
+        alert("Đã copy tin nhắn chốt kèo!");
+      } catch {
+        alert("Không thể copy tự động, bạn hãy bôi đen nội dung trong khung chốt kèo nhé.");
+      }
+    };
+
+    renderAll();
+    subscribeToMonth();
+  </script>
+</body>
+</html>
