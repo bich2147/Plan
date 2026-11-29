@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Đi Chơi Hàng Tháng - Bích, Dương, Thủy, My</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #ec4899;
+      --primary-soft: #fdf2f8;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --green-border: #86efac;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --amber-border: #fcd34d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+
+    .role-switcher {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .role-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .role-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: 0.15s ease;
+    }
+
+    .role-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .month-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .month-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    .host-pill {
+      background: var(--primary-soft);
+      color: #be185d;
+      border: 1px solid #fbcfe8;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .weekdays, .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .weekdays div {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 0;
+    }
+
+    .day-cell {
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: 0.12s ease;
+    }
+
+    .day-cell:hover {
+      border-color: var(--primary);
+    }
+
+    .day-cell.empty {
+      background: #f8fafc;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .day-cell.has-full {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .day-cell.has-partial {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+    }
+
+    .day-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .my-mark {
+      font-size: 0.68rem;
+      background: var(--primary);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .shifts-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .shift-chip {
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    .shift-chip.full {
+      background: #16a34a;
+      color: #fff;
+      border-color: #16a34a;
+    }
+
+    .shift-chip.three {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+
+    .editor-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .shift-toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .shift-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .shift-btn.selected {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+
+    .who-grid {
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .food-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .food-form input {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .food-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .food-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .food-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .food-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .vote-btn {
+      border: 1px solid #fbcfe8;
+      background: var(--primary-soft);
+      color: #be185d;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .vote-btn.voted {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .del-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #dc2626;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .host-panel label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin: 10px 0 4px;
+    }
+
+    .host-panel select, .host-panel input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .summary-box {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      white-space: pre-line;
+      font-size: 0.86rem;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .notice {
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title-group">
+        <h1>
+          Lịch Đi Chơi Hàng Tháng
+          <span id="syncStatus" class="sync-badge">Đang kết nối...</span>
+        </h1>
+        <p>Nhóm 4 người: Bích, Dương, Thủy, My • Chọn rảnh theo Sáng / Chiều / Tối</p>
+      </div>
+      <div class="role-switcher" id="roleSwitcher"></div>
+    </div>
+
+    <div class="month-bar">
+      <div class="month-nav">
+        <button class="nav-btn" id="prevMonthBtn" title="Tháng trước">‹</button>
+        <div class="month-title" id="monthTitle">Tháng 12/2026</div>
+        <button class="nav-btn" id="nextMonthBtn" title="Tháng sau">›</button>
+      </div>
+      <div class="host-pill" id="hostBadge">Người chốt tháng này: Bích</div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>Chọn lịch rảnh (bấm vào từng ngày)</h2>
+        <div class="weekdays">
+          <div>T2</div>
+          <div>T3</div>
+          <div>T4</div>
+          <div>T5</div>
+          <div>T6</div>
+          <div>T7</div>
+          <div>CN</div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+
+        <div class="editor-box" id="dayEditor">
+          <div id="selectedDayLabel" style="font-weight: 700;">Chưa chọn ngày nào</div>
+          <div class="shift-toggle-row">
+            <button class="shift-btn" data-shift="morning">🌅 Sáng</button>
+            <button class="shift-btn" data-shift="afternoon">☀️ Chiều</button>
+            <button class="shift-btn" data-shift="evening">🌙 Tối</button>
+            <button class="btn-secondary" id="toggleAllDayBtn">Chọn / Bỏ cả ngày</button>
+          </div>
+          <div class="who-grid" id="whoGrid"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>Đề xuất & vote món ăn</h2>
+          <form class="food-form" id="foodForm">
+            <input type="text" id="foodInput" placeholder="VD: Lẩu gà lá é, Nướng Hàn Quốc..." required />
+            <button type="submit" class="btn-primary">Thêm</button>
+          </form>
+          <div class="food-list" id="foodList"></div>
+        </div>
+
+        <div class="card host-panel">
+          <h2>Bảng chốt kèo của người phụ trách</h2>
+          <div id="hostNotice" class="notice" style="display: none;"></div>
+          <div id="hostControls">
+            <label for="slotSelect">Chọn ngày & buổi rảnh</label>
+            <select id="slotSelect"></select>
+
+            <label for="timeInput">Giờ cụ thể (tùy chọn)</label>
+            <input type="text" id="timeInput" placeholder="VD: 19:00" />
+
+            <label for="finalFoodSelect">Chọn món chốt</label>
+            <select id="finalFoodSelect"></select>
+
+            <div class="action-row">
+              <button type="button" class="btn-primary" id="saveDecisionBtn">Lưu chốt kèo</button>
+              <button type="button" class="btn-secondary" id="copySummaryBtn">Copy tin nhắn chốt</button>
+            </div>
+          </div>
+
+          <div class="summary-box" id="summaryBox">Chưa có kèo chốt cho tháng này.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      onSnapshot,
+      deleteField
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // THAY ĐOẠN NÀY BẰNG CẤU HÌNH FIREBASE CỦA BẠN
+   // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyC4d9yldVvgho1IIlrqdUkvozNCX1fwo14",
+  authDomain: "plan-fd836.firebaseapp.com",
+  projectId: "plan-fd836",
+  storageBucket: "plan-fd836.firebasestorage.app",
+  messagingSenderId: "166231402250",
+  appId: "1:166231402250:web:1eae4a3e7ea2a8655e3cf3",
+  measurementId: "G-MJEXZG0H77"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const MEMBERS = ["Bích", "Dương", "Thủy", "My"];
+    const SHIFTS = [
+      { key: "morning", short: "S", label: "Sáng" },
+      { key: "afternoon", short: "C", label: "Chiều" },
+      { key: "evening", short: "T", label: "Tối" }
+    ];
+
+    // Tháng 12/2026 (monthIndex tính từ năm 0: 2026 * 12 + 11 = 24323) -> Bích (index 0)
+    const BASE_ABS_MONTH = 2026 * 12 + 11;
+    let currentYear = 2026;
+    let currentMonth = 11; // 0-indexed: 11 = Tháng 12
+    let currentUser = "Bích";
+    let selectedDay = null;
+    let unsubscribeMonth = null;
+
+    let monthData = {
+      availability: {}, // { [day]: { [member]: ["morning", "evening"] } }
+      foods: [],        // [{ id, name, by, votes: [] }]
+      decision: null    // { slotKey, slotLabel, time, food, updatedBy }
+    };
+
+    const syncStatusEl = document.getElementById("syncStatus");
+    const roleSwitcherEl = document.getElementById("roleSwitcher");
+    const monthTitleEl = document.getElementById("monthTitle");
+    const hostBadgeEl = document.getElementById("hostBadge");
+    const calendarGridEl = document.getElementById("calendarGrid");
+    const selectedDayLabelEl = document.getElementById("selectedDayLabel");
+    const whoGridEl = document.getElementById("whoGrid");
+    const foodListEl = document.getElementById("foodList");
+    const foodFormEl = document.getElementById("foodForm");
+    const foodInputEl = document.getElementById("foodInput");
+    const hostNoticeEl = document.getElementById("hostNotice");
+    const hostControlsEl = document.getElementById("hostControls");
+    const slotSelectEl = document.getElementById("slotSelect");
+    const timeInputEl = document.getElementById("timeInput");
+    const finalFoodSelectEl = document.getElementById("finalFoodSelect");
+    const summaryBoxEl = document.getElementById("summaryBox");
+
+    function getMonthId(year, month) {
+      return `${year}-${String(month + 1).padStart(2, "0")}`;
+    }
+
+    function getHostForMonth(year, month) {
+      const absMonth = year * 12 + month;
+      const diff = absMonth - BASE_ABS_MONTH;
+      const idx = ((diff % MEMBERS.length) + MEMBERS.length) % MEMBERS.length;
+      return MEMBERS[idx];
+    }
+
+    function getDayShiftUsers(day, shiftKey) {
+      const dayMap = monthData.availability?.[String(day)] || {};
+      return MEMBERS.filter((m) => Array.isArray(dayMap[m]) && dayMap[m].includes(shiftKey));
+    }
+
+    function subscribeToMonth() {
+      if (unsubscribeMonth) unsubscribeMonth();
+      const monthId = getMonthId(currentYear, currentMonth);
+      const docRef = doc(db, "hangoutMonths", monthId);
+
+      syncStatusEl.textContent = "Đang đồng bộ...";
+
+      unsubscribeMonth = onSnapshot(
+        docRef,
+        (snap) => {
+          syncStatusEl.textContent = "Đã đồng bộ realtime";
+          if (snap.exists()) {
+            const raw = snap.data();
+            monthData = {
+              availability: raw.availability || {},
+              foods: Array.isArray(raw.foods) ? raw.foods : [],
+              decision: raw.decision || null
+            };
+          } else {
+            monthData = { availability: {}, foods: [], decision: null };
+          }
+          renderAll();
+        },
+        (err) => {
+          console.error(err);
+          syncStatusEl.textContent = "Lỗi kết nối Firestore";
+        }
+      );
+    }
+
+    function renderRoleSwitcher() {
+      roleSwitcherEl.innerHTML = `<span class="role-label">Bạn là:</span>`;
+      MEMBERS.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `role-btn ${name === currentUser ? "active" : ""}`;
+        btn.textContent = name;
+        btn.onclick = () => {
+          currentUser = name;
+          renderAll();
+        };
+        roleSwitcherEl.appendChild(btn);
+      });
+    }
+
+    function renderMonthHeader() {
+      monthTitleEl.textContent = `Tháng ${currentMonth + 1}/${currentYear}`;
+      const host = getHostForMonth(currentYear, currentMonth);
+      hostBadgeEl.textContent = `Người chốt tháng này: ${host}`;
+    }
+
+    function renderCalendar() {
+      calendarGridEl.innerHTML = "";
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      // Thứ 2 = 0, Chủ nhật = 6
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      if (!selectedDay || selectedDay > daysInMonth) {
+        selectedDay = 1;
+      }
+
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        calendarGridEl.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        const myShifts = monthData.availability?.[String(d)]?.[currentUser] || [];
+        let maxCount = 0;
+        let chipsHtml = "";
+
+        SHIFTS.forEach((s) => {
+          const users = getDayShiftUsers(d, s.key);
+          const count = users.length;
+          if (count > maxCount) maxCount = count;
+          const cls = count === 4 ? "shift-chip full" : count === 3 ? "shift-chip three" : "shift-chip";
+          chipsHtml += `<div class="${cls}"><span>${s.short}</span><span>${count}/4</span></div>`;
+        });
+
+        if (maxCount === 4) cell.classList.add("has-full");
+        else if (maxCount === 3) cell.classList.add("has-partial");
+
+        if (d === selectedDay) {
+          cell.style.outline = "2px solid var(--primary)";
+        }
+
+        cell.innerHTML = `
+          <div class="day-num">
+            <span>${d}</span>
+            ${myShifts.length > 0 ? `<span class="my-mark">${myShifts.length} buổi</span>` : ""}
+          </div>
+          <div class="shifts-mini">${chipsHtml}</div>
+        `;
+
+        cell.onclick = () => {
+          selectedDay = d;
+          renderCalendar();
+          renderDayEditor();
+        };
+
+        calendarGridEl.appendChild(cell);
+      }
+    }
+
+    function renderDayEditor() {
+      selectedDayLabelEl.textContent = `Ngày ${selectedDay}/${currentMonth + 1}/${currentYear} — Lịch của ${currentUser}`;
+      const myShifts = monthData.availability?.[String(selectedDay)]?.[currentUser] || [];
+
+      document.querySelectorAll(".shift-btn").forEach((btn) => {
+        const key = btn.dataset.shift;
+        btn.classList.toggle("selected", myShifts.includes(key));
+      });
+
+      whoGridEl.innerHTML = SHIFTS.map((s) => {
+        const users = getDayShiftUsers(selectedDay, s.key);
+        const text = users.length ? users.join(", ") : "Chưa có ai chọn";
+        return `<div><strong>${s.label} (${users.length}/4):</strong> ${text}</div>`;
+      }).join("");
+    }
+
+    async function toggleShift(shiftKey) {
+      const monthId = getMonthId(currentYear, currentMonth);
+      const docRef = doc(db, "hangoutMonths", monthId);
+      const dayKey = String(selectedDay);
+      const currentList = [...(monthData.availability?.[dayKey]?.[currentUser] || [])];
+
+      const idx = currentList.indexOf(shiftKey);
+      if (idx >= 0) currentList.splice(idx, 1);
+      else currentList.push(shiftKey);
+
+      if (currentList.length === 0) {
+        await setDoc(docRef, { availability: { [dayKey]: { [currentUser]: deleteField() } } }, { merge: true });
+      } else {
+        await setDoc(docRef, { availability: { [dayKey]: { [currentUser]: currentList } } }, { merge: true });
+      }
+    }
+
+    async function toggleAllDay() {
+      const monthId = getMonthId(currentYear, currentMonth);
+      const docRef = doc(db, "hangoutMonths", monthId);
+      const dayKey = String(selectedDay);
+      const currentList = monthData.availability?.[dayKey]?.[currentUser] || [];
+      const allKeys = SHIFTS.map((s) => s.key);
+
+      if (currentList.length === allKeys.length) {
+        await setDoc(docRef, { availability: { [dayKey]: { [currentUser]: deleteField() } } }, { merge: true });
+      } else {
+        await setDoc(docRef, { availability: { [dayKey]: { [currentUser]: allKeys } } }, { merge: true });
+      }
+    }
+
+    function renderFoods() {
+      const sorted = [...monthData.foods].sort((a, b) => (b.votes?.length || 0) - (a.votes?.length || 0));
+      if (!sorted.length) {
+        foodListEl.innerHTML = `<div class="notice">Chưa có món nào được đề xuất cho tháng này.</div>`;
+        return;
+      }
+
+      foodListEl.innerHTML = "";
+      sorted.forEach((item) => {
+        const votes = item.votes || [];
+        const hasVoted = votes.includes(currentUser);
+        const row = document.createElement("div");
+        row.className = "food-item";
+        row.innerHTML = `
+          <div>
+            <div><strong>${item.name}</strong></div>
+            <div class="food-meta">Đề xuất: ${item.by} • Vote: ${votes.length ? votes.join(", ") : "Chưa có"}</div>
+          </div>
+          <div class="food-actions">
+            <button type="button" class="vote-btn ${hasVoted ? "voted" : ""}">♥ ${votes.length}</button>
+            ${item.by === currentUser ? `<button type="button" class="del-btn">Xóa</button>` : ""}
+          </div>
+        `;
+
+        row.querySelector(".vote-btn").onclick = async () => {
+          const nextVotes = hasVoted
+            ? votes.filter((u) => u !== currentUser)
+            : [...votes, currentUser];
+          const updatedFoods = monthData.foods.map((f) =>
+            f.id === item.id ? { ...f, votes: nextVotes } : f
+          );
+          await setDoc(doc(db, "hangoutMonths", getMonthId(currentYear, currentMonth)), { foods: updatedFoods }, { merge: true });
+        };
+
+        const delBtn = row.querySelector(".del-btn");
+        if (delBtn) {
+          delBtn.onclick = async () => {
+            const updatedFoods = monthData.foods.filter((f) => f.id !== item.id);
+            await setDoc(doc(db, "hangoutMonths", getMonthId(currentYear, currentMonth)), { foods: updatedFoods }, { merge: true });
+          };
+        }
+
+        foodListEl.appendChild(row);
+      });
+    }
+
+    function renderHostPanel() {
+      const host = getHostForMonth(currentYear, currentMonth);
+      const isHost = currentUser === host;
+
+      hostNoticeEl.style.display = isHost ? "none" : "block";
+      hostNoticeEl.textContent = `Tháng này do ${host} chốt. Chuyển vai trò sang "${host}" để chỉnh sửa kèo chốt.`;
+      hostControlsEl.style.opacity = isHost ? "1" : "0.65";
+
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const slots = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        SHIFTS.forEach((s) => {
+          const users = getDayShiftUsers(d, s.key);
+          if (users.length >= 3) {
+            slots.push({
+              key: `${d}-${s.key}`,
+              label: `${s.label} ${d}/${currentMonth + 1} (${users.length}/4: ${users.join(", ")})`,
+              count: users.length
+            });
+          }
+        });
+      }
+
+      slots.sort((a, b) => b.count - a.count);
+      slotSelectEl.innerHTML = slots.length
+        ? slots.map((sl) => `<option value="${sl.key}" data-label="${sl.label}">${sl.label}</option>`).join("")
+        : `<option value="">Chưa có buổi nào từ 3/4 người rảnh</option>`;
+
+      finalFoodSelectEl.innerHTML = monthData.foods.length
+        ? monthData.foods.map((f) => `<option value="${f.name}">${f.name} (${f.votes?.length || 0} vote)</option>`).join("")
+        : `<option value="Tùy chọn tại quán">Tùy chọn tại quán</option>`;
+
+      if (monthData.decision) {
+        const dec = monthData.decision;
+        if (dec.slotKey && [...slotSelectEl.options].some((o) => o.value === dec.slotKey)) {
+          slotSelectEl.value = dec.slotKey;
+        }
+        if (dec.time) timeInputEl.value = dec.time;
+        if (dec.food && [...finalFoodSelectEl.options].some((o) => o.value === dec.food)) {
+          finalFoodSelectEl.value = dec.food;
+        }
+
+        summaryBoxEl.textContent =
+          `📌 Kèo Tháng ${currentMonth + 1}/${currentYear} (Chốt bởi ${dec.updatedBy || host}):\n` +
+          `• Thời gian: ${dec.slotLabel || "Chưa chọn"}${dec.time ? ` • Giờ: ${dec.time}` : ""}\n` +
+          `• Món ăn: ${dec.food || "Chưa chọn"}`;
+      } else {
+        summaryBoxEl.textContent = "Chưa có kèo chốt cho tháng này.";
+      }
+    }
+
+    function renderAll() {
+      renderRoleSwitcher();
+      renderMonthHeader();
+      renderCalendar();
+      renderDayEditor();
+      renderFoods();
+      renderHostPanel();
+    }
+
+    document.getElementById("prevMonthBtn").onclick = () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      selectedDay = 1;
+      subscribeToMonth();
+    };
+
+    document.getElementById("nextMonthBtn").onclick = () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      selectedDay = 1;
+      subscribeToMonth();
+    };
+
+    document.querySelectorAll(".shift-btn").forEach((btn) => {
+      btn.onclick = () => toggleShift(btn.dataset.shift);
+    });
+
+    document.getElementById("toggleAllDayBtn").onclick = toggleAllDay;
+
+    foodFormEl.onsubmit = async (e) => {
+      e.preventDefault();
+      const name = foodInputEl.value.trim();
+      if (!name) return;
+      const newFood = {
+        id: String(Date.now()),
+        name,
+        by: currentUser,
+        votes: [currentUser]
+      };
+      const updatedFoods = [...monthData.foods, newFood];
+      await setDoc(doc(db, "hangoutMonths", getMonthId(currentYear, currentMonth)), { foods: updatedFoods }, { merge: true });
+      foodInputEl.value = "";
+    };
+
+    document.getElementById("saveDecisionBtn").onclick = async () => {
+      const host = getHostForMonth(currentYear, currentMonth);
+      if (currentUser !== host) {
+        alert(`Tháng này do ${host} chốt kèo. Hãy chuyển vai trò sang ${host} trước nhé.`);
+        return;
+      }
+      const selectedOption = slotSelectEl.options[slotSelectEl.selectedIndex];
+      const decision = {
+        slotKey: slotSelectEl.value,
+        slotLabel: selectedOption ? selectedOption.dataset.label : "",
+        time: timeInputEl.value.trim(),
+        food: finalFoodSelectEl.value,
+        updatedBy: currentUser
+      };
+      await updateDoc(doc(db, "hangoutMonths", getMonthId(currentYear, currentMonth)), { decision }).catch(async () => {
