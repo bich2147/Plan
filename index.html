@@ -325,7 +325,7 @@
                 <div id="modal-group-breakdown" class="space-y-2.5"></div>
             </div>
 
-            <button type="button" onclick="closeDayModal()" class="mt-5 w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm transition">
+            <button type="button" onclick="confirmDayModal()" class="mt-5 w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm transition">
                 Xong
             </button>
         </div>
@@ -374,6 +374,7 @@
             currentMonth: 12,
             activeUserId: null,
             selectedModalDay: null,
+            draftModalSessions: [],
             currentMonthData: {
                 availability: { bich: {}, duong: {}, thuy: {}, my: {} },
                 foods: [],
@@ -762,11 +763,17 @@
 
         function switchUser(userId) {
             state.activeUserId = userId;
+            if (state.selectedModalDay) {
+                const dayKey = String(state.selectedModalDay);
+                state.draftModalSessions = [...(state.currentMonthData.availability[userId]?.[dayKey] || [])];
+            }
             renderAll();
         }
 
         function openDayModal(day) {
             state.selectedModalDay = day;
+            const dayKey = String(day);
+            state.draftModalSessions = [...(state.currentMonthData.availability[state.activeUserId]?.[dayKey] || [])];
             const modal = document.getElementById('day-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -776,9 +783,30 @@
 
         function closeDayModal() {
             state.selectedModalDay = null;
+            state.draftModalSessions = [];
             const modal = document.getElementById('day-detail-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        async function confirmDayModal() {
+            const day = state.selectedModalDay;
+            if (!day) {
+                closeDayModal();
+                return;
+            }
+            const dayKey = String(day);
+            const sessionsToSave = [...state.draftModalSessions];
+            closeDayModal();
+
+            await saveMonthPatch({
+                availability: {
+                    [state.activeUserId]: {
+                        [dayKey]: sessionsToSave
+                    }
+                }
+            });
+            showToast(`Đã lưu lịch rảnh ngày ${day}/${state.currentMonth}!`);
         }
 
         function renderDayModalContent() {
@@ -790,7 +818,7 @@
             const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
             const activeUser = MEMBERS.find(m => m.id === state.activeUserId);
             const monthData = state.currentMonthData;
-            const mySessions = monthData.availability[state.activeUserId]?.[dayKey] || [];
+            const mySessions = state.draftModalSessions;
 
             document.getElementById('modal-day-weekday').textContent = weekdays[dateObj.getDay()];
             document.getElementById('modal-day-title').textContent = `Ngày ${day}/${state.currentMonth}/${state.currentYear}`;
@@ -813,7 +841,12 @@
             }).join('');
 
             document.getElementById('modal-group-breakdown').innerHTML = SESSIONS.map(s => {
-                const freeMembers = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id));
+                const freeMembers = MEMBERS.filter(m => {
+                    if (m.id === state.activeUserId) {
+                        return state.draftModalSessions.includes(s.id);
+                    }
+                    return (monthData.availability[m.id]?.[dayKey] || []).includes(s.id);
+                });
                 const badges = freeMembers.length > 0
                     ? freeMembers.map(m => `<span class="px-2 py-0.5 rounded-full text-xs font-semibold text-white ${m.color}">${m.name}</span>`).join(' ')
                     : `<span class="text-xs text-slate-400 italic">Chưa có ai rảnh</span>`;
@@ -860,41 +893,26 @@
             }
         }
 
-        async function toggleSessionAvailability(day, sessionId) {
-            const dayKey = String(day);
-            const current = [...(state.currentMonthData.availability[state.activeUserId]?.[dayKey] || [])];
-            const index = current.indexOf(sessionId);
+        function toggleSessionAvailability(day, sessionId) {
+            const index = state.draftModalSessions.indexOf(sessionId);
 
             if (index > -1) {
-                current.splice(index, 1);
+                state.draftModalSessions.splice(index, 1);
             } else {
-                current.push(sessionId);
+                state.draftModalSessions.push(sessionId);
             }
 
-            await saveMonthPatch({
-                availability: {
-                    [state.activeUserId]: {
-                        [dayKey]: current
-                    }
-                }
-            });
+            renderDayModalContent();
         }
 
-        async function toggleAllSessionsForActiveDay() {
-            const day = state.selectedModalDay;
-            if (!day) return;
+        function toggleAllSessionsForActiveDay() {
+            if (!state.selectedModalDay) return;
 
-            const dayKey = String(day);
-            const current = state.currentMonthData.availability[state.activeUserId]?.[dayKey] || [];
-            const next = current.length === SESSIONS.length ? [] : SESSIONS.map(s => s.id);
+            state.draftModalSessions = state.draftModalSessions.length === SESSIONS.length
+                ? []
+                : SESSIONS.map(s => s.id);
 
-            await saveMonthPatch({
-                availability: {
-                    [state.activeUserId]: {
-                        [dayKey]: next
-                    }
-                }
-            });
+            renderDayModalContent();
         }
 
         async function addFoodSuggestion(event) {
@@ -1028,6 +1046,7 @@
         window.switchUser = switchUser;
         window.openDayModal = openDayModal;
         window.closeDayModal = closeDayModal;
+        window.confirmDayModal = confirmDayModal;
         window.toggleSessionAvailability = toggleSessionAvailability;
         window.toggleAllSessionsForActiveDay = toggleAllSessionsForActiveDay;
         window.addFoodSuggestion = addFoodSuggestion;
