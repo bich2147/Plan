@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vô tri chốt lịch</title>
+    <title>Kèo Thơm Hàng Tháng - Bích, Dương, Thủy, My</title>
+    <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Font Inter & Quicksand -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
@@ -40,8 +43,36 @@
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
+    <!-- Màn hình chọn danh tính bắt buộc trước khi vào ứng dụng -->
+    <div id="identity-gate" class="fixed inset-0 z-50 bg-[#fdf8f6] flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-rose-100 text-center space-y-6 relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-32 h-32 bg-amber-100/50 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-rose-100/50 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10 space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-rose-200 mb-3">
+                    <i data-lucide="sparkles" class="w-7 h-7"></i>
+                </div>
+                <h2 class="text-2xl font-bold bg-gradient-to-r from-rose-600 to-amber-600 bg-clip-text text-transparent">
+                    Chào mừng đến Hội Chị Em!
+                </h2>
+                <p class="text-sm text-slate-500">
+                    Chọn tên của bạn để vào điền lịch rảnh & vote món nhé ✨
+                </p>
+            </div>
+
+            <div id="identity-options" class="grid grid-cols-2 gap-3 relative z-10"></div>
+
+            <p class="text-[11px] text-slate-400 relative z-10">
+                Bạn vẫn có thể đổi lại người thao tác ở góc trên màn hình chính bất cứ lúc nào.
+            </p>
+        </div>
+    </div>
+
+    <!-- Thông báo Toast -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- Header -->
     <header class="bg-white/80 backdrop-blur-md border-b border-rose-100 sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
@@ -51,7 +82,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-rose-600 to-amber-600 bg-clip-text text-transparent">
-                            Vô tri Lên Kèo
+                            Hội Chị Em Lên Kèo
                         </h1>
                         <span id="sync-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                             Đang kết nối...
@@ -61,6 +92,7 @@
                 </div>
             </div>
 
+            <!-- Bộ chọn người đang thao tác -->
             <div class="flex items-center gap-2 bg-rose-50/80 p-1.5 rounded-2xl border border-rose-100">
                 <span class="text-xs font-semibold text-rose-700 pl-2 hidden sm:inline">Bạn là:</span>
                 <div id="user-switcher" class="flex gap-1"></div>
@@ -68,12 +100,15 @@
         </div>
     </header>
 
+    <!-- Main Content -->
     <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
 
+        <!-- Banner Điều Hướng Tháng & Người Chốt Kèo -->
         <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-rose-100/80 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
             <div class="absolute -right-10 -top-10 w-40 h-40 bg-amber-100/40 rounded-full blur-2xl pointer-events-none"></div>
             <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-rose-100/40 rounded-full blur-2xl pointer-events-none"></div>
 
+            <!-- Điều hướng tháng -->
             <div class="flex items-center gap-4 z-10">
                 <button id="prev-month" type="button" class="p-2.5 rounded-2xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200/60 transition">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
@@ -87,6 +122,7 @@
                 </button>
             </div>
 
+            <!-- Thông tin Host -->
             <div class="flex items-center gap-4 bg-gradient-to-r from-amber-50 to-rose-50 px-5 py-3.5 rounded-2xl border border-amber-200/60 z-10 w-full md:w-auto justify-between md:justify-start">
                 <div class="flex items-center gap-3.5">
                     <div id="host-avatar" class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg shadow-sm bg-rose-500">
@@ -109,8 +145,10 @@
             </div>
         </section>
 
+        <!-- Grid 2 cột chính -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
+            <!-- Cột Trái: Lịch Chọn Ngày Rảnh -->
             <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-rose-100/80 flex flex-col">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
@@ -122,12 +160,13 @@
                     </div>
 
                     <div class="flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đủ 4 người (1 buổi)</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đủ 4 người</span>
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 3 người</span>
                         <span class="flex items-center gap-1"><i data-lucide="star" class="w-3 h-3 text-rose-500 fill-rose-500"></i> Đã chốt</span>
                     </div>
                 </div>
 
+                <!-- Thứ trong tuần -->
                 <div class="grid grid-cols-7 gap-1.5 text-center mb-2">
                     <div class="text-xs font-bold text-slate-400 py-1">T2</div>
                     <div class="text-xs font-bold text-slate-400 py-1">T3</div>
@@ -138,21 +177,25 @@
                     <div class="text-xs font-bold text-rose-500 py-1">CN</div>
                 </div>
 
+                <!-- Lưới các ngày trong tháng -->
                 <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 flex-grow"></div>
 
+                <!-- Thống kê nhanh lịch rảnh từng người -->
                 <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
                     <span>Tình trạng điền lịch:</span>
                     <div id="member-status-badges" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
 
+            <!-- Cột Phải: Kết quả chốt kèo & Đề xuất món -->
             <div class="lg:col-span-5 space-y-6">
 
+                <!-- Box 1: KẾT QUẢ CHỐT KÈO -->
                 <div class="bg-gradient-to-br from-rose-500 to-pink-600 rounded-3xl p-5 sm:p-6 text-white shadow-lg shadow-rose-200/70 relative overflow-hidden">
                     <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
                         <i data-lucide="party-popper" class="w-32 h-32"></i>
                     </div>
-
+                    
                     <div class="flex items-center justify-between mb-3">
                         <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold tracking-wide uppercase">
                             Kèo Chính Thức Tháng <span id="card-month-num">12</span>
@@ -164,12 +207,13 @@
 
                     <div id="final-decision-display" class="space-y-3 my-4"></div>
 
+                    <!-- Form dành riêng cho Host -->
                     <div id="host-control-panel" class="mt-4 pt-4 border-t border-white/20 space-y-3">
                         <p class="text-xs font-semibold text-rose-100 flex items-center gap-1.5">
                             <i data-lucide="crown" class="w-4 h-4 text-amber-300"></i>
                             Bảng quyền lực của <span id="panel-host-name" class="underline">Bích</span>:
                         </p>
-
+                        
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[11px] text-rose-100 mb-1">Chọn ngày & buổi đi chơi</label>
@@ -188,7 +232,10 @@
 
                         <div class="flex gap-2 pt-1">
                             <button type="button" onclick="saveFinalDecision()" class="flex-1 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5">
-                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> Chốt Kèo Ngay
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i> <span id="save-decision-btn-text">Chốt Kèo Ngay</span>
+                            </button>
+                            <button type="button" id="cancel-decision-btn" onclick="cancelFinalDecision()" class="hidden bg-black/25 hover:bg-black/40 text-white font-semibold text-sm py-2.5 px-3.5 rounded-xl transition flex items-center justify-center gap-1" title="Hủy ngày đã chốt để chọn lại">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Hủy chốt
                             </button>
                             <button type="button" onclick="copySummaryToClipboard()" class="bg-white/20 hover:bg-white/30 text-white font-semibold text-sm py-2.5 px-3.5 rounded-xl transition flex items-center justify-center" title="Copy tin nhắn gửi vào nhóm chat">
                                 <i data-lucide="copy" class="w-4 h-4"></i>
@@ -196,6 +243,7 @@
                         </div>
                     </div>
 
+                    <!-- Thông báo nếu người đang xem không phải Host -->
                     <div id="non-host-notice" class="hidden mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-rose-100">
                         <span>Chỉ <strong id="notice-host-name">Bích</strong> mới có quyền chốt kèo tháng này.</span>
                         <button type="button" onclick="copySummaryToClipboard()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition">
@@ -204,6 +252,7 @@
                     </div>
                 </div>
 
+                <!-- Box 2: Gợi ý món ăn & Bình chọn -->
                 <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-rose-100/80">
                     <h3 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-1">
                         <i data-lucide="utensils" class="w-4 h-4 text-amber-500"></i>
@@ -226,6 +275,7 @@
         </div>
     </main>
 
+    <!-- Modal Giải Thích Thứ Tự Xoay Vòng -->
     <div id="rotation-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-rose-100">
             <div class="flex items-center justify-between mb-4">
@@ -247,6 +297,7 @@
         </div>
     </div>
 
+    <!-- Modal Chọn Buổi Trong Ngày -->
     <div id="day-detail-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-rose-100">
             <div class="flex items-center justify-between mb-3">
@@ -280,6 +331,7 @@
         </div>
     </div>
 
+    <!-- Footer -->
     <footer class="text-center py-6 text-xs text-slate-400">
         Thiết kế riêng cho hội bạn thân: Bích • Dương • Thủy • My ✨
     </footer>
@@ -320,7 +372,7 @@
         let state = {
             currentYear: 2026,
             currentMonth: 12,
-            activeUserId: 'bich',
+            activeUserId: null,
             selectedModalDay: null,
             currentMonthData: {
                 availability: { bich: {}, duong: {}, thuy: {}, my: {} },
@@ -367,33 +419,25 @@
             };
         }
 
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgColor = type === 'success' ? 'bg-slate-800 text-white' : 'bg-rose-600 text-white';
-            toast.className = `${bgColor} px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300`;
-            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 text-amber-400"></i> <span>${message}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-            setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
+        function ensureMonthData() {
+            return state.currentMonthData;
         }
 
         function subscribeCurrentMonth() {
             if (unsubscribeMonth) unsubscribeMonth();
             const statusEl = document.getElementById('sync-status');
-            statusEl.textContent = 'Đang đồng bộ...';
+            if (statusEl) statusEl.textContent = 'Đang đồng bộ...';
 
             const docRef = doc(db, 'keoThomMonths', getMonthKey(state.currentYear, state.currentMonth));
             unsubscribeMonth = onSnapshot(docRef, (snap) => {
-                statusEl.textContent = 'Realtime ✓';
+                if (statusEl) statusEl.textContent = 'Realtime ✓';
                 state.currentMonthData = snap.exists() ? normalizeMonthData(snap.data()) : normalizeMonthData(null);
-                renderAll();
+                if (state.activeUserId) {
+                    renderAll();
+                }
             }, (err) => {
                 console.error(err);
-                statusEl.textContent = 'Lỗi đồng bộ';
+                if (statusEl) statusEl.textContent = 'Lỗi đồng bộ';
             });
         }
 
@@ -402,8 +446,68 @@
             await setDoc(docRef, patch, { merge: true });
         }
 
+        function renderIdentityGate() {
+            const gate = document.getElementById('identity-gate');
+            const optionsContainer = document.getElementById('identity-options');
+            const currentHost = getHostForMonth(state.currentYear, state.currentMonth);
+
+            if (state.activeUserId) {
+                gate.classList.add('hidden');
+                return;
+            }
+
+            gate.classList.remove('hidden');
+            optionsContainer.innerHTML = MEMBERS.map(member => {
+                const isHost = member.id === currentHost.id;
+                return `
+                    <button type="button" onclick="selectInitialIdentity('${member.id}')"
+                        class="group p-4 rounded-2xl border-2 border-slate-100 hover:${member.border} bg-slate-50/60 hover:bg-white transition flex flex-col items-center gap-2.5 shadow-2xs hover:shadow-md">
+                        <div class="w-12 h-12 rounded-2xl ${member.color} text-white font-bold text-lg flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+                            ${member.initial}
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800 text-base">${member.name}</p>
+                            ${isHost ? `<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">👑 Host tháng ${state.currentMonth}</span>` : `<span class="inline-block mt-0.5 text-[11px] text-slate-400">Thành viên</span>`}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function selectInitialIdentity(userId) {
+            state.activeUserId = userId;
+            const gate = document.getElementById('identity-gate');
+            gate.classList.add('hidden');
+            const user = MEMBERS.find(m => m.id === userId);
+            showToast(`Chào ${user.name}! Cùng lên kèo tháng ${state.currentMonth} nha 🎉`);
+            renderAll();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-slate-800 text-white' : 'bg-rose-600 text-white';
+            
+            toast.className = `${bgColor} px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 text-amber-400"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
         function renderAll() {
-            const monthData = state.currentMonthData;
+            if (!state.activeUserId) {
+                renderIdentityGate();
+                return;
+            }
+            const monthData = ensureMonthData();
             const host = getHostForMonth(state.currentYear, state.currentMonth);
             const activeUser = MEMBERS.find(m => m.id === state.activeUserId);
 
@@ -416,6 +520,7 @@
             if (state.selectedModalDay) {
                 renderDayModalContent();
             }
+            
             lucide.createIcons();
         }
 
@@ -424,10 +529,10 @@
             container.innerHTML = MEMBERS.map(member => {
                 const isActive = member.id === state.activeUserId;
                 return `
-                    <button type="button" onclick="switchUser('${member.id}')"
+                    <button type="button" onclick="switchUser('${member.id}')" 
                         class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${
-                            isActive
-                            ? `${member.color} text-white shadow-sm`
+                            isActive 
+                            ? `${member.color} text-white shadow-sm` 
                             : 'text-slate-600 hover:bg-white/80'
                         }">
                         <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : member.color}"></span>
@@ -471,16 +576,17 @@
             }
 
             for (let day = 1; day <= daysInMonth; day++) {
+                const dayKey = String(day);
                 const sessionCounts = {};
                 let maxSessionCount = 0;
                 SESSIONS.forEach(s => {
-                    const count = MEMBERS.filter(m => (monthData.availability[m.id]?.[String(day)] || []).includes(s.id)).length;
+                    const count = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id)).length;
                     sessionCounts[s.id] = count;
                     if (count > maxSessionCount) maxSessionCount = count;
                 });
 
-                const freeMembers = MEMBERS.filter(m => (monthData.availability[m.id]?.[String(day)]?.length || 0) > 0);
-                const activeUserSessions = monthData.availability[state.activeUserId]?.[String(day)] || [];
+                const freeMembers = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey]?.length || 0) > 0);
+                const activeUserSessions = monthData.availability[state.activeUserId]?.[dayKey] || [];
                 const isCurrentUserFree = activeUserSessions.length > 0;
                 const isFinalDay = monthData.finalDecision.isLocked && Number(monthData.finalDecision.day) === day;
 
@@ -544,11 +650,15 @@
             const decision = monthData.finalDecision;
             const badge = document.getElementById('lock-status-badge');
             const display = document.getElementById('final-decision-display');
+            const cancelBtn = document.getElementById('cancel-decision-btn');
+            const saveBtnText = document.getElementById('save-decision-btn-text');
 
             if (decision.isLocked && decision.day) {
                 const sessObj = SESSIONS.find(s => s.id === decision.session) || SESSIONS[2];
                 badge.textContent = 'Đã chốt kèo ✓';
                 badge.className = 'text-xs font-bold bg-emerald-400/30 text-white px-2.5 py-1 rounded-lg';
+                if (cancelBtn) cancelBtn.classList.remove('hidden');
+                if (saveBtnText) saveBtnText.textContent = 'Cập nhật kèo';
                 display.innerHTML = `
                     <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-3.5 space-y-1.5">
                         <div class="text-sm font-bold flex items-center gap-2">
@@ -564,6 +674,8 @@
             } else {
                 badge.textContent = 'Đang chờ chốt';
                 badge.className = 'text-xs font-medium bg-black/20 px-2.5 py-1 rounded-lg';
+                if (cancelBtn) cancelBtn.classList.add('hidden');
+                if (saveBtnText) saveBtnText.textContent = 'Chốt Kèo Ngay';
                 display.innerHTML = `
                     <p class="text-sm text-rose-100">
                         Chưa có kèo chính thức. Mọi người nhớ tích buổi rảnh và vote món để <strong>${host.name}</strong> chốt nhé!
@@ -576,11 +688,12 @@
             const candidates = [];
 
             for (let d = 1; d <= daysInMonth; d++) {
+                const dayKey = String(d);
                 SESSIONS.forEach(s => {
-                    const freeUsers = MEMBERS.filter(m => (monthData.availability[m.id]?.[String(d)] || []).includes(s.id));
+                    const freeUsers = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id));
                     if (freeUsers.length >= 3) {
                         candidates.push({
-                            value: `${d}|${s.id}`,
+                            value: `${d}-${s.id}`,
                             label: `${s.label} ${d}/${state.currentMonth} (${freeUsers.length}/4: ${freeUsers.map(u => u.name).join(', ')})`,
                             count: freeUsers.length
                         });
@@ -592,11 +705,11 @@
             if (candidates.length > 0) {
                 selectEl.innerHTML = candidates.map(c => `<option value="${c.value}">${c.label}</option>`).join('');
             } else {
-                selectEl.innerHTML = `<option value="1|toi">Tối 1/${state.currentMonth} (Chưa có buổi ≥3 người)</option>`;
+                selectEl.innerHTML = `<option value="1-toi">Tối 1/${state.currentMonth} (Chưa có buổi ≥3 người)</option>`;
             }
 
             if (decision.day) {
-                const targetVal = `${decision.day}|${decision.session || 'toi'}`;
+                const targetVal = `${decision.day}-${decision.session || 'toi'}`;
                 if ([...selectEl.options].some(o => o.value === targetVal)) {
                     selectEl.value = targetVal;
                 }
@@ -629,7 +742,7 @@
                             </p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="toggleFoodVote('${item.id}')"
+                            <button type="button" onclick="toggleVoteFood('${item.id}')"
                                 class="px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 ${
                                     hasVoted ? 'bg-rose-500 text-white' : 'bg-white text-rose-600 border border-rose-200 hover:bg-rose-50'
                                 }">
@@ -645,6 +758,11 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function switchUser(userId) {
+            state.activeUserId = userId;
+            renderAll();
         }
 
         function openDayModal(day) {
@@ -667,11 +785,12 @@
             const day = state.selectedModalDay;
             if (!day) return;
 
+            const dayKey = String(day);
             const dateObj = new Date(state.currentYear, state.currentMonth - 1, day);
             const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
             const activeUser = MEMBERS.find(m => m.id === state.activeUserId);
             const monthData = state.currentMonthData;
-            const mySessions = monthData.availability[state.activeUserId]?.[String(day)] || [];
+            const mySessions = monthData.availability[state.activeUserId]?.[dayKey] || [];
 
             document.getElementById('modal-day-weekday').textContent = weekdays[dateObj.getDay()];
             document.getElementById('modal-day-title').textContent = `Ngày ${day}/${state.currentMonth}/${state.currentYear}`;
@@ -680,7 +799,7 @@
             document.getElementById('modal-session-buttons').innerHTML = SESSIONS.map(s => {
                 const selected = mySessions.includes(s.id);
                 return `
-                    <button type="button" onclick="toggleSessionForDay(${day}, '${s.id}')"
+                    <button type="button" onclick="toggleSessionAvailability(${day}, '${s.id}')"
                         class="p-2.5 rounded-2xl border text-center transition flex flex-col items-center gap-1 ${
                             selected
                             ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
@@ -694,7 +813,7 @@
             }).join('');
 
             document.getElementById('modal-group-breakdown').innerHTML = SESSIONS.map(s => {
-                const freeMembers = MEMBERS.filter(m => (monthData.availability[m.id]?.[String(day)] || []).includes(s.id));
+                const freeMembers = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id));
                 const badges = freeMembers.length > 0
                     ? freeMembers.map(m => `<span class="px-2 py-0.5 rounded-full text-xs font-semibold text-white ${m.color}">${m.name}</span>`).join(' ')
                     : `<span class="text-xs text-slate-400 italic">Chưa có ai rảnh</span>`;
@@ -734,23 +853,23 @@
                 listEl.innerHTML = items.join('');
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+                lucide.createIcons();
             } else {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
         }
 
-        window.switchUser = function(userId) {
-            state.activeUserId = userId;
-            renderAll();
-        };
-
-        window.toggleSessionForDay = async function(day, sessionId) {
+        async function toggleSessionAvailability(day, sessionId) {
             const dayKey = String(day);
             const current = [...(state.currentMonthData.availability[state.activeUserId]?.[dayKey] || [])];
-            const idx = current.indexOf(sessionId);
-            if (idx >= 0) current.splice(idx, 1);
-            else current.push(sessionId);
+            const index = current.indexOf(sessionId);
+
+            if (index > -1) {
+                current.splice(index, 1);
+            } else {
+                current.push(sessionId);
+            }
 
             await saveMonthPatch({
                 availability: {
@@ -759,15 +878,15 @@
                     }
                 }
             });
-        };
+        }
 
-        window.toggleAllSessionsForActiveDay = async function() {
+        async function toggleAllSessionsForActiveDay() {
             const day = state.selectedModalDay;
             if (!day) return;
+
             const dayKey = String(day);
             const current = state.currentMonthData.availability[state.activeUserId]?.[dayKey] || [];
-            const allIds = SESSIONS.map(s => s.id);
-            const next = current.length === allIds.length ? [] : allIds;
+            const next = current.length === SESSIONS.length ? [] : SESSIONS.map(s => s.id);
 
             await saveMonthPatch({
                 availability: {
@@ -776,70 +895,96 @@
                     }
                 }
             });
-        };
+        }
 
-        window.addFoodSuggestion = async function(event) {
+        async function addFoodSuggestion(event) {
             event.preventDefault();
             const input = document.getElementById('new-food-input');
-            const name = input.value.trim();
-            if (!name) return;
+            const foodName = input.value.trim();
+            if (!foodName) return;
 
-            const newFood = {
-                id: String(Date.now()),
-                name,
-                suggestedBy: state.activeUserId,
-                votes: [state.activeUserId]
-            };
+            const nextFoods = [
+                ...state.currentMonthData.foods,
+                {
+                    id: String(Date.now()),
+                    name: foodName,
+                    suggestedBy: state.activeUserId,
+                    votes: [state.activeUserId]
+                }
+            ];
 
-            const nextFoods = [...state.currentMonthData.foods, newFood];
             await saveMonthPatch({ foods: nextFoods });
             input.value = '';
-            showToast(`Đã thêm "${name}"!`);
-        };
+            showToast(`Đã thêm "${foodName}" vào danh sách!`);
+        }
 
-        window.toggleFoodVote = async function(foodId) {
-            const nextFoods = state.currentMonthData.foods.map(item => {
-                if (item.id !== foodId) return item;
-                const votes = item.votes || [];
-                const hasVoted = votes.includes(state.activeUserId);
-                return {
-                    ...item,
-                    votes: hasVoted ? votes.filter(id => id !== state.activeUserId) : [...votes, state.activeUserId]
-                };
+        async function toggleVoteFood(foodId) {
+            const nextFoods = state.currentMonthData.foods.map(f => {
+                if (String(f.id) !== String(foodId)) return f;
+                const votes = [...(f.votes || [])];
+                const idx = votes.indexOf(state.activeUserId);
+                if (idx > -1) votes.splice(idx, 1);
+                else votes.push(state.activeUserId);
+                return { ...f, votes };
             });
             await saveMonthPatch({ foods: nextFoods });
-        };
+        }
 
-        window.deleteFood = async function(foodId) {
-            const nextFoods = state.currentMonthData.foods.filter(item => item.id !== foodId);
+        async function deleteFood(foodId) {
+            const nextFoods = state.currentMonthData.foods.filter(f => String(f.id) !== String(foodId));
             await saveMonthPatch({ foods: nextFoods });
             showToast('Đã xóa món đề xuất');
-        };
+        }
 
-        window.saveFinalDecision = async function() {
-            const host = getHostForMonth(state.currentYear, state.currentMonth);
-            if (state.activeUserId !== host.id) {
-                showToast(`Chỉ ${host.name} mới được chốt kèo tháng này`, 'error');
+        async function saveFinalDecision() {
+            const slotVal = document.getElementById('host-date-select').value;
+            const timeVal = document.getElementById('host-time-input').value;
+            const foodVal = document.getElementById('host-food-input').value.trim();
+
+            if (!slotVal) {
+                showToast('Vui lòng chọn ngày và buổi đi chơi trước khi chốt!', 'error');
+                return;
+            }
+            if (!foodVal) {
+                showToast('Vui lòng nhập món ăn hoặc địa điểm!', 'error');
                 return;
             }
 
-            const [dayStr, session] = document.getElementById('host-date-select').value.split('|');
-            const time = document.getElementById('host-time-input').value || '18:30';
-            const food = document.getElementById('host-food-input').value.trim() || 'Tùy chọn tại quán';
-
+            const [dayStr, sessionId] = slotVal.split('-');
             await saveMonthPatch({
                 finalDecision: {
                     isLocked: true,
                     day: Number(dayStr),
-                    session,
-                    time,
-                    food
+                    session: sessionId,
+                    time: timeVal || '18:30',
+                    food: foodVal
                 }
             });
-            showToast('Đã chốt kèo chính thức!');
-        };
 
-        window.copySummaryToClipboard = async function() {
+            showToast('🎉 Đã chốt kèo thành công!');
+        }
+
+        async function cancelFinalDecision() {
+            const host = getHostForMonth(state.currentYear, state.currentMonth);
+            if (state.activeUserId !== host.id) {
+                showToast(`Chỉ ${host.name} mới được hủy chốt tháng này!`, 'error');
+                return;
+            }
+
+            await saveMonthPatch({
+                finalDecision: {
+                    isLocked: false,
+                    day: null,
+                    session: 'toi',
+                    time: document.getElementById('host-time-input').value || '18:30',
+                    food: document.getElementById('host-food-input').value.trim() || ''
+                }
+            });
+
+            showToast('Đã hủy ngày chốt kèo, bạn có thể chọn lại!');
+        }
+
+        function copySummaryToClipboard() {
             const d = state.currentMonthData.finalDecision;
             const host = getHostForMonth(state.currentYear, state.currentMonth);
             const sessObj = SESSIONS.find(s => s.id === d.session) || SESSIONS[2];
@@ -848,37 +993,52 @@
                 ? `🎉 KÈO CHỐT THÁNG ${state.currentMonth}/${state.currentYear} (Host: ${host.name})\n📅 Thời gian: ${sessObj.label}, ngày ${d.day}/${state.currentMonth}/${state.currentYear} • ${d.time || '18:30'}\n🍽️ Món ăn: ${d.food || 'Tùy chọn tại quán'}`
                 : `📅 Lịch đi chơi Tháng ${state.currentMonth}/${state.currentYear} do ${host.name} phụ trách chốt kèo. Mọi người vào điền buổi rảnh và vote món nhé!`;
 
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
             try {
-                await navigator.clipboard.writeText(text);
+                document.execCommand('copy');
                 showToast('Đã copy tin nhắn gửi nhóm!');
             } catch {
-                showToast('Không copy tự động được, hãy thử lại nhé', 'error');
+                showToast('Không thể copy tự động, hãy thử lại nhé', 'error');
             }
-        };
+            document.body.removeChild(textArea);
+        }
 
-        window.openDayModal = openDayModal;
-        window.closeDayModal = closeDayModal;
-        window.toggleRotationModal = toggleRotationModal;
-
-        document.getElementById('prev-month').onclick = () => {
+        document.getElementById('prev-month').addEventListener('click', () => {
             state.currentMonth--;
             if (state.currentMonth < 1) {
                 state.currentMonth = 12;
                 state.currentYear--;
             }
             subscribeCurrentMonth();
-        };
+        });
 
-        document.getElementById('next-month').onclick = () => {
+        document.getElementById('next-month').addEventListener('click', () => {
             state.currentMonth++;
             if (state.currentMonth > 12) {
                 state.currentMonth = 1;
                 state.currentYear++;
             }
             subscribeCurrentMonth();
-        };
+        });
 
-        renderAll();
+        window.selectInitialIdentity = selectInitialIdentity;
+        window.switchUser = switchUser;
+        window.openDayModal = openDayModal;
+        window.closeDayModal = closeDayModal;
+        window.toggleSessionAvailability = toggleSessionAvailability;
+        window.toggleAllSessionsForActiveDay = toggleAllSessionsForActiveDay;
+        window.addFoodSuggestion = addFoodSuggestion;
+        window.toggleVoteFood = toggleVoteFood;
+        window.deleteFood = deleteFood;
+        window.saveFinalDecision = saveFinalDecision;
+        window.cancelFinalDecision = cancelFinalDecision;
+        window.copySummaryToClipboard = copySummaryToClipboard;
+        window.toggleRotationModal = toggleRotationModal;
+
+        renderIdentityGate();
         subscribeCurrentMonth();
     </script>
 </body>
