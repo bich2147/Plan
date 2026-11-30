@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kèo Thơm Hàng Tháng - Bích, Dương, Thủy, My</title>
+    <title>Vô tri lên kèo</title>
     <!-- Tải Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Tải Font Inter & Quicksand -->
@@ -54,7 +54,7 @@
                     <i data-lucide="sparkles" class="w-7 h-7"></i>
                 </div>
                 <h2 class="text-2xl font-bold bg-gradient-to-r from-rose-600 to-amber-600 bg-clip-text text-transparent">
-                    Chào mừng đến Hội Chị Em!
+                    Chào mừng đến Vô tri!
                 </h2>
                 <p class="text-sm text-slate-500">
                     Chọn tên của bạn để vào điền lịch rảnh & vote món nhé ✨
@@ -94,7 +94,7 @@
 
             <!-- Bộ chọn người đang thao tác -->
             <div class="flex items-center gap-2 bg-rose-50/80 p-1.5 rounded-2xl border border-rose-100">
-                <span class="text-xs font-semibold text-rose-700 pl-2 hidden sm:inline">Bạn là:</span>
+                <span class="text-xs font-semibold text-rose-700 pl-2 hidden sm:inline">Đang xem:</span>
                 <div id="user-switcher" class="flex gap-1"></div>
             </div>
         </div>
@@ -310,7 +310,8 @@
                 </button>
             </div>
 
-            <div class="bg-rose-50/70 rounded-2xl p-4 border border-rose-100 mb-4">
+            <!-- Khu vực chọn buổi của người đang thao tác -->
+            <div id="modal-edit-section" class="bg-rose-50/70 rounded-2xl p-4 border border-rose-100 mb-4">
                 <div class="flex items-center justify-between mb-2.5">
                     <span class="text-xs font-bold text-slate-700">Lịch rảnh của <span id="modal-active-user" class="text-rose-600">Bích</span>:</span>
                     <button type="button" onclick="toggleAllSessionsForActiveDay()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 underline">
@@ -320,12 +321,18 @@
                 <div id="modal-session-buttons" class="grid grid-cols-3 gap-2"></div>
             </div>
 
+            <!-- Thông báo chỉ xem khi mở lịch người khác -->
+            <div id="modal-readonly-notice" class="hidden bg-slate-100 rounded-2xl p-3.5 border border-slate-200 mb-4 text-xs text-slate-600 flex items-center gap-2">
+                <i data-lucide="eye" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                <span>Bạn đang xem lịch của <strong id="modal-readonly-user" class="text-slate-800">Dương</strong> (chế độ chỉ xem, không thể sửa thay).</span>
+            </div>
+
             <div>
                 <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Chi tiết cả nhóm trong ngày này</h4>
                 <div id="modal-group-breakdown" class="space-y-2.5"></div>
             </div>
 
-            <button type="button" onclick="confirmDayModal()" class="mt-5 w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm transition">
+            <button type="button" id="modal-confirm-btn" onclick="confirmDayModal()" class="mt-5 w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm transition">
                 Xong
             </button>
         </div>
@@ -372,6 +379,7 @@
         let state = {
             currentYear: 2026,
             currentMonth: 12,
+            loggedInUserId: null,
             activeUserId: null,
             selectedModalDay: null,
             draftModalSessions: [],
@@ -478,12 +486,17 @@
         }
 
         function selectInitialIdentity(userId) {
+            state.loggedInUserId = userId;
             state.activeUserId = userId;
             const gate = document.getElementById('identity-gate');
             gate.classList.add('hidden');
             const user = MEMBERS.find(m => m.id === userId);
             showToast(`Chào ${user.name}! Cùng lên kèo tháng ${state.currentMonth} nha 🎉`);
             renderAll();
+        }
+
+        function isOwnProfile() {
+            return Boolean(state.loggedInUserId && state.activeUserId === state.loggedInUserId);
         }
 
         function showToast(message, type = 'success') {
@@ -644,7 +657,7 @@
         }
 
         function renderHostPanel(monthData, host) {
-            const isHost = state.activeUserId === host.id;
+            const isHost = state.loggedInUserId === host.id && state.activeUserId === host.id;
             document.getElementById('host-control-panel').classList.toggle('hidden', !isHost);
             document.getElementById('non-host-notice').classList.toggle('hidden', isHost);
 
@@ -722,6 +735,19 @@
         function renderFoodList(monthData) {
             const container = document.getElementById('food-list');
             const sorted = [...monthData.foods].sort((a, b) => (b.votes?.length || 0) - (a.votes?.length || 0));
+            const canInteract = isOwnProfile();
+            const foodInput = document.getElementById('new-food-input');
+            const foodSubmitBtn = foodInput?.closest('form')?.querySelector('button[type="submit"]');
+
+            if (foodInput && foodSubmitBtn) {
+                foodInput.disabled = !canInteract;
+                foodSubmitBtn.disabled = !canInteract;
+                foodInput.placeholder = canInteract
+                    ? 'Nhập tên món hoặc quán...'
+                    : `Đang xem dưới tên ${MEMBERS.find(m => m.id === state.activeUserId)?.name || ''} (chỉ xem)...`;
+                foodSubmitBtn.classList.toggle('opacity-50', !canInteract);
+                foodSubmitBtn.classList.toggle('cursor-not-allowed', !canInteract);
+            }
 
             if (sorted.length === 0) {
                 container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Chưa có món nào. Thêm món đầu tiên đi nào!</p>`;
@@ -743,14 +769,14 @@
                             </p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="toggleVoteFood('${item.id}')"
+                            <button type="button" onclick="toggleVoteFood('${item.id}')" ${!canInteract ? 'disabled' : ''}
                                 class="px-2.5 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 ${
                                     hasVoted ? 'bg-rose-500 text-white' : 'bg-white text-rose-600 border border-rose-200 hover:bg-rose-50'
-                                }">
+                                } ${!canInteract ? 'opacity-60 cursor-not-allowed' : ''}">
                                 <i data-lucide="heart" class="w-3.5 h-3.5 ${hasVoted ? 'fill-white' : ''}"></i>
                                 ${votes.length}
                             </button>
-                            ${item.suggestedBy === state.activeUserId ? `
+                            ${canInteract && item.suggestedBy === state.loggedInUserId ? `
                                 <button type="button" onclick="deleteFood('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg" title="Xóa món">
                                     <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                 </button>
@@ -790,6 +816,10 @@
         }
 
         async function confirmDayModal() {
+            if (!isOwnProfile()) {
+                closeDayModal();
+                return;
+            }
             const day = state.selectedModalDay;
             if (!day) {
                 closeDayModal();
@@ -801,7 +831,7 @@
 
             await saveMonthPatch({
                 availability: {
-                    [state.activeUserId]: {
+                    [state.loggedInUserId]: {
                         [dayKey]: sessionsToSave
                     }
                 }
@@ -819,10 +849,16 @@
             const activeUser = MEMBERS.find(m => m.id === state.activeUserId);
             const monthData = state.currentMonthData;
             const mySessions = state.draftModalSessions;
+            const canEdit = isOwnProfile();
 
             document.getElementById('modal-day-weekday').textContent = weekdays[dateObj.getDay()];
             document.getElementById('modal-day-title').textContent = `Ngày ${day}/${state.currentMonth}/${state.currentYear}`;
             document.getElementById('modal-active-user').textContent = activeUser.name;
+            document.getElementById('modal-readonly-user').textContent = activeUser.name;
+
+            document.getElementById('modal-edit-section').classList.toggle('hidden', !canEdit);
+            document.getElementById('modal-readonly-notice').classList.toggle('hidden', canEdit);
+            document.getElementById('modal-confirm-btn').textContent = canEdit ? 'Xong' : 'Đóng';
 
             document.getElementById('modal-session-buttons').innerHTML = SESSIONS.map(s => {
                 const selected = mySessions.includes(s.id);
@@ -842,7 +878,7 @@
 
             document.getElementById('modal-group-breakdown').innerHTML = SESSIONS.map(s => {
                 const freeMembers = MEMBERS.filter(m => {
-                    if (m.id === state.activeUserId) {
+                    if (canEdit && m.id === state.loggedInUserId) {
                         return state.draftModalSessions.includes(s.id);
                     }
                     return (monthData.availability[m.id]?.[dayKey] || []).includes(s.id);
@@ -894,6 +930,7 @@
         }
 
         function toggleSessionAvailability(day, sessionId) {
+            if (!isOwnProfile()) return;
             const index = state.draftModalSessions.indexOf(sessionId);
 
             if (index > -1) {
@@ -906,7 +943,7 @@
         }
 
         function toggleAllSessionsForActiveDay() {
-            if (!state.selectedModalDay) return;
+            if (!isOwnProfile() || !state.selectedModalDay) return;
 
             state.draftModalSessions = state.draftModalSessions.length === SESSIONS.length
                 ? []
@@ -917,6 +954,10 @@
 
         async function addFoodSuggestion(event) {
             event.preventDefault();
+            if (!isOwnProfile()) {
+                showToast('Bạn chỉ được thêm món bằng tài khoản của mình!', 'error');
+                return;
+            }
             const input = document.getElementById('new-food-input');
             const foodName = input.value.trim();
             if (!foodName) return;
@@ -926,8 +967,8 @@
                 {
                     id: String(Date.now()),
                     name: foodName,
-                    suggestedBy: state.activeUserId,
-                    votes: [state.activeUserId]
+                    suggestedBy: state.loggedInUserId,
+                    votes: [state.loggedInUserId]
                 }
             ];
 
@@ -937,24 +978,34 @@
         }
 
         async function toggleVoteFood(foodId) {
+            if (!isOwnProfile()) {
+                showToast('Bạn chỉ được vote bằng tên của mình!', 'error');
+                return;
+            }
             const nextFoods = state.currentMonthData.foods.map(f => {
                 if (String(f.id) !== String(foodId)) return f;
                 const votes = [...(f.votes || [])];
-                const idx = votes.indexOf(state.activeUserId);
+                const idx = votes.indexOf(state.loggedInUserId);
                 if (idx > -1) votes.splice(idx, 1);
-                else votes.push(state.activeUserId);
+                else votes.push(state.loggedInUserId);
                 return { ...f, votes };
             });
             await saveMonthPatch({ foods: nextFoods });
         }
 
         async function deleteFood(foodId) {
+            if (!isOwnProfile()) return;
             const nextFoods = state.currentMonthData.foods.filter(f => String(f.id) !== String(foodId));
             await saveMonthPatch({ foods: nextFoods });
             showToast('Đã xóa món đề xuất');
         }
 
         async function saveFinalDecision() {
+            const host = getHostForMonth(state.currentYear, state.currentMonth);
+            if (!isOwnProfile() || state.loggedInUserId !== host.id) {
+                showToast(`Chỉ ${host.name} mới được chốt kèo tháng này!`, 'error');
+                return;
+            }
             const slotVal = document.getElementById('host-date-select').value;
             const timeVal = document.getElementById('host-time-input').value;
             const foodVal = document.getElementById('host-food-input').value.trim();
@@ -984,7 +1035,7 @@
 
         async function cancelFinalDecision() {
             const host = getHostForMonth(state.currentYear, state.currentMonth);
-            if (state.activeUserId !== host.id) {
+            if (!isOwnProfile() || state.loggedInUserId !== host.id) {
                 showToast(`Chỉ ${host.name} mới được hủy chốt tháng này!`, 'error');
                 return;
             }
