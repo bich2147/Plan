@@ -545,131 +545,6 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        const MEMBERS = [
-            { id: 'bich', name: 'Bích', role: 'Trưởng nhóm ăn chơi', favorite: 'Lẩu Thái & Trà sữa', color: 'bg-rose-500', text: 'text-rose-600', lightBg: 'bg-rose-100', border: 'border-rose-400', gradientBorder: 'from-rose-400 via-pink-500 to-rose-600', initial: 'B' },
-            { id: 'duong', name: 'Dương', role: 'Thánh săn quán mới', favorite: 'Nướng Hàn Quốc & Bingsu', color: 'bg-amber-500', text: 'text-amber-600', lightBg: 'bg-amber-100', border: 'border-amber-400', gradientBorder: 'from-amber-300 via-amber-500 to-orange-500', initial: 'D' },
-            { id: 'thuy', name: 'Thuỷ', role: 'Chuyên gia check-in', favorite: 'Dimsum & Cafe rooftop', color: 'bg-teal-500', text: 'text-teal-600', lightBg: 'bg-teal-100', border: 'border-teal-400', gradientBorder: 'from-teal-400 via-emerald-500 to-cyan-500', initial: 'T' },
-            { id: 'my', name: 'My', role: 'Cây hài của hội', favorite: 'Ốc & Hải sản tươi', color: 'bg-violet-500', text: 'text-violet-600', lightBg: 'bg-violet-100', border: 'border-violet-400', gradientBorder: 'from-violet-400 via-fuchsia-500 to-purple-500', initial: 'M' }
-        ];
-
-        const SESSIONS = [
-            { id: 'sang', label: 'Sáng', short: 'S', icon: 'sunrise', timeHint: '06:00 - 12:00', minTime: '06:00', maxTime: '12:00', defaultStart: '08:30', defaultEnd: '11:30' },
-            { id: 'chieu', label: 'Chiều', short: 'C', icon: 'sun', timeHint: '12:00 - 18:00', minTime: '12:00', maxTime: '18:00', defaultStart: '14:00', defaultEnd: '17:30' },
-            { id: 'toi', label: 'Tối', short: 'T', icon: 'moon', timeHint: '18:00 - 23:59', minTime: '18:00', maxTime: '23:59', defaultStart: '18:30', defaultEnd: '22:00' }
-        ];
-
-        function createDefaultSampleData() {
-            return {
-                availability: {
-                    bich: {
-                        '4': ['toi'],
-                        '5': ['chieu', 'toi'],
-                        '6': ['sang', 'chieu', 'toi'],
-                        '12': ['toi'],
-                        '13': ['sang', 'chieu', 'toi'],
-                        '19': ['toi'],
-                        '20': ['chieu', 'toi'],
-                        '24': ['toi'],
-                        '26': ['chieu', 'toi'],
-                        '27': ['sang', 'chieu', 'toi']
-                    },
-                    duong: {
-                        '4': ['toi'],
-                        '5': ['chieu', 'toi'],
-                        '6': ['chieu', 'toi'],
-                        '11': ['toi'],
-                        '12': ['toi'],
-                        '13': ['sang', 'chieu', 'toi'],
-                        '18': ['toi'],
-                        '20': ['chieu', 'toi'],
-                        '24': ['toi'],
-                        '25': ['toi'],
-                        '26': ['toi'],
-                        '27': ['sang', 'chieu']
-                    },
-                    thuy: {
-                        '5': ['toi'],
-                        '6': ['sang', 'chieu', 'toi'],
-                        '12': ['toi'],
-                        '13': ['chieu', 'toi'],
-                        '14': ['sang', 'chieu'],
-                        '19': ['toi'],
-                        '20': ['chieu', 'toi'],
-                        '24': ['toi'],
-                        '26': ['toi'],
-                        '27': ['sang', 'chieu', 'toi']
-                    },
-                    my: {
-                        '4': ['toi'],
-                        '5': ['toi'],
-                        '6': ['chieu', 'toi'],
-                        '13': ['sang', 'chieu', 'toi'],
-                        '19': ['toi'],
-                        '20': ['toi'],
-                        '24': ['toi'],
-                        '27': ['chieu', 'toi'],
-                        '31': ['toi']
-                    }
-                },
-                foods: [
-                    {
-                        id: 'sample-1',
-                        name: 'Lẩu Haidilao + Trà sữa Phúc Long',
-                        address: 'Vincom Trần Duy Hưng, Cầu Giấy',
-                        suggestedBy: 'bich',
-                        votes: ['bich', 'duong', 'thuy', 'my']
-                    },
-                    {
-                        id: 'sample-2',
-                        name: 'Nướng BBQ + Kem Bingsu',
-                        address: 'Gogi House Nguyễn Chí Thanh',
-                        suggestedBy: 'duong',
-                        votes: ['duong', 'bich', 'my']
-                    },
-                    {
-                        id: 'sample-3',
-                        name: 'Buffet Dimsum & Cafe rooftop',
-                        address: 'Meiwei Lotte Mall Tây Hồ',
-                        suggestedBy: 'thuy',
-                        votes: ['thuy', 'bich', 'duong']
-                    },
-                    {
-                        id: 'sample-4',
-                        name: 'Ốc nóng + Nem chua rán',
-                        address: 'Quán Ốc Hạnh, Trích Sài Hồ Tây',
-                        suggestedBy: 'my',
-                        votes: ['my', 'thuy']
-                    }
-                ],
-                dayProposals: {
-                    duong: '6-toi',
-                    thuy: '13-chieu',
-                    my: '24-toi'
-                },
-                finalDecision: {
-                    isLocked: false,
-                    day: null,
-                    session: 'toi',
-                    time: '18:30',
-                    food: 'Lẩu Haidilao + Trà sữa Phúc Long',
-                    address: 'Vincom Trần Duy Hưng, Cầu Giấy'
-                }
-            };
-        }
-
-        const BASE_YEAR = 2026;
-        const BASE_MONTH = 12;
-        const SESSION_USER_KEY = 'votri_session_user_id';
-
-        const savedSessionUser = (() => {
-            try {
-                const v = sessionStorage.getItem(SESSION_USER_KEY);
-                return MEMBERS.some(m => m.id === v) ? v : null;
-            } catch {
-                return null;
-            }
-        })();
-
         let state = {
             currentYear: 2026,
             currentMonth: 12,
@@ -709,13 +584,6 @@
         function getMonthKey(year, month) {
             return `${year}-${String(month).padStart(2, '0')}`;
         }
-
-        const SAMPLE_ADDRESS_LOOKUP = {
-            'sample-1': 'Vincom Trần Duy Hưng, Cầu Giấy',
-            'sample-2': 'Gogi House Nguyễn Chí Thanh',
-            'sample-3': 'Meiwei Lotte Mall Tây Hồ',
-            'sample-4': 'Quán Ốc Hạnh, Trích Sài Hồ Tây'
-        };
 
         function resolveFoodAddress(item) {
             const rawAddr = (item?.address || item?.location || item?.place || '').trim();
@@ -856,13 +724,32 @@
             }
         }
 
-        else if (
-    state.currentYear === BASE_YEAR &&
-    state.currentMonth === BASE_MONTH
-) {
-    seedSampleData(false);
-    return;
-}
+        function subscribeCurrentMonth() {
+            if (unsubscribeMonth) unsubscribeMonth();
+
+            const docRef = doc(db, 'keoThomMonths', getMonthKey(state.currentYear, state.currentMonth));
+            unsubscribeMonth = onSnapshot(docRef, (snap) => {
+                if (snap.exists() && hasAnyData(snap.data())) {
+                    state.currentMonthData = normalizeMonthData(snap.data());
+                } else if (state.currentYear === BASE_YEAR && state.currentMonth === BASE_MONTH) {
+                    seedSampleData(false);
+                    return;
+                } else {
+                    state.currentMonthData = normalizeMonthData(null);
+                }
+                if (state.activeUserId) {
+                    renderAll();
+                }
+            }, (err) => {
+                console.error(err);
+                if (!hasAnyData(state.currentMonthData)) {
+                    state.currentMonthData = createDefaultSampleData();
+                }
+                if (state.activeUserId) {
+                    renderAll();
+                }
+            });
+        }
 
         async function saveMonthPatch(patch) {
             const docRef = doc(db, 'keoThomMonths', getMonthKey(state.currentYear, state.currentMonth));
