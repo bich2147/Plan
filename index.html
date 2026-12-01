@@ -558,6 +558,105 @@
             { id: 'toi', label: 'Tối', short: 'T', icon: 'moon', timeHint: '18:00 - 23:59', minTime: '18:00', maxTime: '23:59', defaultStart: '18:30', defaultEnd: '22:00' }
         ];
 
+        function createDefaultSampleData() {
+            return {
+                availability: {
+                    bich: {
+                        '4': ['toi'],
+                        '5': ['chieu', 'toi'],
+                        '6': ['sang', 'chieu', 'toi'],
+                        '12': ['toi'],
+                        '13': ['sang', 'chieu', 'toi'],
+                        '19': ['toi'],
+                        '20': ['chieu', 'toi'],
+                        '24': ['toi'],
+                        '26': ['chieu', 'toi'],
+                        '27': ['sang', 'chieu', 'toi']
+                    },
+                    duong: {
+                        '4': ['toi'],
+                        '5': ['chieu', 'toi'],
+                        '6': ['chieu', 'toi'],
+                        '11': ['toi'],
+                        '12': ['toi'],
+                        '13': ['sang', 'chieu', 'toi'],
+                        '18': ['toi'],
+                        '20': ['chieu', 'toi'],
+                        '24': ['toi'],
+                        '25': ['toi'],
+                        '26': ['toi'],
+                        '27': ['sang', 'chieu']
+                    },
+                    thuy: {
+                        '5': ['toi'],
+                        '6': ['sang', 'chieu', 'toi'],
+                        '12': ['toi'],
+                        '13': ['chieu', 'toi'],
+                        '14': ['sang', 'chieu'],
+                        '19': ['toi'],
+                        '20': ['chieu', 'toi'],
+                        '24': ['toi'],
+                        '26': ['toi'],
+                        '27': ['sang', 'chieu', 'toi']
+                    },
+                    my: {
+                        '4': ['toi'],
+                        '5': ['toi'],
+                        '6': ['chieu', 'toi'],
+                        '13': ['sang', 'chieu', 'toi'],
+                        '19': ['toi'],
+                        '20': ['toi'],
+                        '24': ['toi'],
+                        '27': ['chieu', 'toi'],
+                        '31': ['toi']
+                    }
+                },
+                foods: [
+                    {
+                        id: 'sample-1',
+                        name: 'Lẩu Haidilao + Trà sữa Phúc Long',
+                        address: 'Vincom Trần Duy Hưng, Cầu Giấy',
+                        suggestedBy: 'bich',
+                        votes: ['bich', 'duong', 'thuy', 'my']
+                    },
+                    {
+                        id: 'sample-2',
+                        name: 'Nướng BBQ + Kem Bingsu',
+                        address: 'Gogi House Nguyễn Chí Thanh',
+                        suggestedBy: 'duong',
+                        votes: ['duong', 'bich', 'my']
+                    },
+                    {
+                        id: 'sample-3',
+                        name: 'Buffet Dimsum & Cafe rooftop',
+                        address: 'Meiwei Lotte Mall Tây Hồ',
+                        suggestedBy: 'thuy',
+                        votes: ['thuy', 'bich', 'duong']
+                    },
+                    {
+                        id: 'sample-4',
+                        name: 'Ốc nóng + Nem chua rán',
+                        address: 'Quán Ốc Hạnh, Trích Sài Hồ Tây',
+                        suggestedBy: 'my',
+                        votes: ['my', 'thuy']
+                    }
+                ],
+                dayProposals: {
+                    duong: '6-toi',
+                    thuy: '13-chieu',
+                    my: '24-toi'
+                },
+                finalDecision: {
+                    isLocked: false,
+                    day: null,
+                    session: 'toi',
+                    time: '18:30',
+                    food: 'Lẩu Haidilao + Trà sữa Phúc Long',
+                    address: 'Vincom Trần Duy Hưng, Cầu Giấy'
+                }
+            };
+        }
+
         const BASE_YEAR = 2026;
         const BASE_MONTH = 12;
         const SESSION_USER_KEY = 'votri_session_user_id';
@@ -609,6 +708,27 @@
 
         function getMonthKey(year, month) {
             return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        const SAMPLE_ADDRESS_LOOKUP = {
+            'sample-1': 'Vincom Trần Duy Hưng, Cầu Giấy',
+            'sample-2': 'Gogi House Nguyễn Chí Thanh',
+            'sample-3': 'Meiwei Lotte Mall Tây Hồ',
+            'sample-4': 'Quán Ốc Hạnh, Trích Sài Hồ Tây'
+        };
+
+        function resolveFoodAddress(item) {
+            const rawAddr = (item?.address || item?.location || item?.place || '').trim();
+            if (rawAddr) return rawAddr;
+            if (item?.id && SAMPLE_ADDRESS_LOOKUP[String(item.id)]) {
+                return SAMPLE_ADDRESS_LOOKUP[String(item.id)];
+            }
+            const nameLower = (item?.name || '').toLowerCase();
+            if (nameLower.includes('haidilao') || nameLower.includes('lẩu')) return 'Vincom Trần Duy Hưng, Cầu Giấy';
+            if (nameLower.includes('nướng') || nameLower.includes('bbq')) return 'Gogi House Nguyễn Chí Thanh';
+            if (nameLower.includes('dimsum') || nameLower.includes('cafe')) return 'Meiwei Lotte Mall Tây Hồ';
+            if (nameLower.includes('ốc')) return 'Quán Ốc Hạnh, Trích Sài Hồ Tây';
+            return 'Khu vực trung tâm Hà Nội';
         }
 
         function normalizeMonthData(raw) {
@@ -720,6 +840,22 @@
             return hasAvail || hasFoods || Boolean(data.finalDecision?.isLocked);
         }
 
+        async function seedSampleData(notify = true) {
+            const sample = normalizeMonthData(createDefaultSampleData());
+            state.currentMonthData = sample;
+            if (state.activeUserId) {
+                renderAll();
+            }
+            try {
+                await saveMonthPatch(sample);
+            } catch (e) {
+                console.warn('Lưu dữ liệu mẫu cục bộ:', e);
+            }
+            if (notify) {
+                showToast(`✨ Đã nạp dữ liệu mẫu cho Tháng ${state.currentMonth}/${state.currentYear}!`);
+            }
+        }
+
         function subscribeCurrentMonth() {
             if (unsubscribeMonth) unsubscribeMonth();
 
@@ -727,6 +863,9 @@
             unsubscribeMonth = onSnapshot(docRef, (snap) => {
                 if (snap.exists() && hasAnyData(snap.data())) {
                     state.currentMonthData = normalizeMonthData(snap.data());
+                } else if (state.currentYear === BASE_YEAR && state.currentMonth === BASE_MONTH) {
+                    seedSampleData(false);
+                    return;
                 } else {
                     state.currentMonthData = normalizeMonthData(null);
                 }
@@ -735,6 +874,9 @@
                 }
             }, (err) => {
                 console.error(err);
+                if (!hasAnyData(state.currentMonthData)) {
+                    state.currentMonthData = createDefaultSampleData();
+                }
                 if (state.activeUserId) {
                     renderAll();
                 }
@@ -2781,6 +2923,8 @@
         window.cancelFinalDecision = cancelFinalDecision;
         window.copySummaryToClipboard = copySummaryToClipboard;
         window.toggleRotationModal = toggleRotationModal;
+        window.seedSampleData = seedSampleData;
+
         renderIdentityGate();
         subscribeCurrentMonth();
     </script>
