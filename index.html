@@ -545,6 +545,32 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
+        const MEMBERS = [
+            { id: 'bich', name: 'Bích', role: 'Trưởng nhóm ăn chơi', favorite: 'Lẩu Thái & Trà sữa', color: 'bg-rose-500', text: 'text-rose-600', lightBg: 'bg-rose-100', border: 'border-rose-400', gradientBorder: 'from-rose-400 via-pink-500 to-rose-600', initial: 'B' },
+            { id: 'duong', name: 'Dương', role: 'Thánh săn quán mới', favorite: 'Nướng Hàn Quốc & Bingsu', color: 'bg-amber-500', text: 'text-amber-600', lightBg: 'bg-amber-100', border: 'border-amber-400', gradientBorder: 'from-amber-300 via-amber-500 to-orange-500', initial: 'D' },
+            { id: 'thuy', name: 'Thuỷ', role: 'Chuyên gia check-in', favorite: 'Dimsum & Cafe rooftop', color: 'bg-teal-500', text: 'text-teal-600', lightBg: 'bg-teal-100', border: 'border-teal-400', gradientBorder: 'from-teal-400 via-emerald-500 to-cyan-500', initial: 'T' },
+            { id: 'my', name: 'My', role: 'Cây hài của hội', favorite: 'Ốc & Hải sản tươi', color: 'bg-violet-500', text: 'text-violet-600', lightBg: 'bg-violet-100', border: 'border-violet-400', gradientBorder: 'from-violet-400 via-fuchsia-500 to-purple-500', initial: 'M' }
+        ];
+
+        const SESSIONS = [
+            { id: 'sang', label: 'Sáng', short: 'S', icon: 'sunrise', timeHint: '06:00 - 12:00', minTime: '06:00', maxTime: '12:00', defaultStart: '08:30', defaultEnd: '11:30' },
+            { id: 'chieu', label: 'Chiều', short: 'C', icon: 'sun', timeHint: '12:00 - 18:00', minTime: '12:00', maxTime: '18:00', defaultStart: '14:00', defaultEnd: '17:30' },
+            { id: 'toi', label: 'Tối', short: 'T', icon: 'moon', timeHint: '18:00 - 23:59', minTime: '18:00', maxTime: '23:59', defaultStart: '18:30', defaultEnd: '22:00' }
+        ];
+
+        const BASE_YEAR = 2026;
+        const BASE_MONTH = 12;
+        const SESSION_USER_KEY = 'votri_session_user_id';
+
+        const savedSessionUser = (() => {
+            try {
+                const v = sessionStorage.getItem(SESSION_USER_KEY);
+                return MEMBERS.some(m => m.id === v) ? v : null;
+            } catch {
+                return null;
+            }
+        })();
+
         let state = {
             currentYear: 2026,
             currentMonth: 12,
@@ -583,20 +609,6 @@
 
         function getMonthKey(year, month) {
             return `${year}-${String(month).padStart(2, '0')}`;
-        }
-
-        function resolveFoodAddress(item) {
-            const rawAddr = (item?.address || item?.location || item?.place || '').trim();
-            if (rawAddr) return rawAddr;
-            if (item?.id && SAMPLE_ADDRESS_LOOKUP[String(item.id)]) {
-                return SAMPLE_ADDRESS_LOOKUP[String(item.id)];
-            }
-            const nameLower = (item?.name || '').toLowerCase();
-            if (nameLower.includes('haidilao') || nameLower.includes('lẩu')) return 'Vincom Trần Duy Hưng, Cầu Giấy';
-            if (nameLower.includes('nướng') || nameLower.includes('bbq')) return 'Gogi House Nguyễn Chí Thanh';
-            if (nameLower.includes('dimsum') || nameLower.includes('cafe')) return 'Meiwei Lotte Mall Tây Hồ';
-            if (nameLower.includes('ốc')) return 'Quán Ốc Hạnh, Trích Sài Hồ Tây';
-            return 'Khu vực trung tâm Hà Nội';
         }
 
         function normalizeMonthData(raw) {
@@ -708,22 +720,6 @@
             return hasAvail || hasFoods || Boolean(data.finalDecision?.isLocked);
         }
 
-        async function seedSampleData(notify = true) {
-            const sample = normalizeMonthData(createDefaultSampleData());
-            state.currentMonthData = sample;
-            if (state.activeUserId) {
-                renderAll();
-            }
-            try {
-                await saveMonthPatch(sample);
-            } catch (e) {
-                console.warn('Lưu dữ liệu mẫu cục bộ:', e);
-            }
-            if (notify) {
-                showToast(`✨ Đã nạp dữ liệu mẫu cho Tháng ${state.currentMonth}/${state.currentYear}!`);
-            }
-        }
-
         function subscribeCurrentMonth() {
             if (unsubscribeMonth) unsubscribeMonth();
 
@@ -731,9 +727,6 @@
             unsubscribeMonth = onSnapshot(docRef, (snap) => {
                 if (snap.exists() && hasAnyData(snap.data())) {
                     state.currentMonthData = normalizeMonthData(snap.data());
-                } else if (state.currentYear === BASE_YEAR && state.currentMonth === BASE_MONTH) {
-                    seedSampleData(false);
-                    return;
                 } else {
                     state.currentMonthData = normalizeMonthData(null);
                 }
@@ -742,9 +735,6 @@
                 }
             }, (err) => {
                 console.error(err);
-                if (!hasAnyData(state.currentMonthData)) {
-                    state.currentMonthData = createDefaultSampleData();
-                }
                 if (state.activeUserId) {
                     renderAll();
                 }
@@ -2791,8 +2781,6 @@
         window.cancelFinalDecision = cancelFinalDecision;
         window.copySummaryToClipboard = copySummaryToClipboard;
         window.toggleRotationModal = toggleRotationModal;
-        window.seedSampleData = seedSampleData;
-
         renderIdentityGate();
         subscribeCurrentMonth();
     </script>
