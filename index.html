@@ -856,38 +856,13 @@
             }
         }
 
-        function subscribeCurrentMonth() {
-            if (unsubscribeMonth) unsubscribeMonth();
-
-            const docRef = doc(
-                db,
-                'keoThomMonths',
-                getMonthKey(state.currentYear, state.currentMonth)
-            );
-
-            unsubscribeMonth = onSnapshot(docRef, (snap) => {
-                // Có document: hiển thị đúng dữ liệu đang lưu trên Firestore.
-                // Chưa có document: khởi tạo trạng thái rỗng ở phía giao diện,
-                // KHÔNG tự động ghi dữ liệu mẫu lên Firestore.
-                if (snap.exists()) {
-                    state.currentMonthData = normalizeMonthData(snap.data());
-                } else {
-                    state.currentMonthData = normalizeMonthData(null);
-                }
-
-                if (state.activeUserId) {
-                    renderAll();
-                }
-            }, (err) => {
-                // Khi lỗi đồng bộ, chỉ ghi log; không tự nạp dữ liệu mẫu
-                // vì có thể khiến người dùng hiểu nhầm dữ liệu đã bị khôi phục.
-                console.error('Lỗi đồng bộ dữ liệu tháng từ Firestore:', err);
-
-                if (state.activeUserId) {
-                    renderAll();
-                }
-            });
-        }
+        else if (
+    state.currentYear === BASE_YEAR &&
+    state.currentMonth === BASE_MONTH
+) {
+    seedSampleData(false);
+    return;
+}
 
         async function saveMonthPatch(patch) {
             const docRef = doc(db, 'keoThomMonths', getMonthKey(state.currentYear, state.currentMonth));
