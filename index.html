@@ -57,14 +57,14 @@
                     Chào mừng đến Vô tri!
                 </h2>
                 <p class="text-sm text-slate-500">
-                    Chọn tên của bạn để vào điền lịch rảnh & vote món nhé ✨
+                    Chọn tên của bạn để vào điền lịch rảnh &amp; vote món nhé ✨
                 </p>
             </div>
 
             <div id="identity-options" class="grid grid-cols-2 gap-3 relative z-10"></div>
 
             <p class="text-[11px] text-slate-400 relative z-10">
-                Bạn vẫn có thể đổi lại người thao tác ở góc trên màn hình chính bất cứ lúc nào.
+                Bạn có thể đổi lại tài khoản đăng nhập bất cứ lúc nào ở góc trên bên phải.
             </p>
         </div>
     </div>
@@ -76,9 +76,10 @@
     <header class="bg-white/80 backdrop-blur-md border-b border-rose-100 sticky top-0 z-30">
         <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-rose-200">
+                <button type="button" onclick="reopenIdentityGate()" title="Đổi tài khoản đăng nhập"
+                    class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-rose-200 active:scale-95 transition">
                     <i data-lucide="sparkles" class="w-5 h-5"></i>
-                </div>
+                </button>
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-bold bg-gradient-to-r from-rose-600 to-amber-600 bg-clip-text text-transparent">
@@ -88,14 +89,22 @@
                             Đang kết nối...
                         </span>
                     </div>
-                    <p class="text-xs text-slate-500 font-medium">Bích • Dương • Thủy • My</p>
+                    <p id="header-user-greeting" class="text-xs text-slate-500 font-medium">Bích • Dương • Thủy • My</p>
                 </div>
             </div>
 
-            <!-- Bộ chọn người đang thao tác -->
-            <div class="flex items-center gap-2 bg-rose-50/80 p-1.5 rounded-2xl border border-rose-100">
-                <span class="text-xs font-semibold text-rose-700 pl-2 hidden sm:inline">Đang xem:</span>
-                <div id="user-switcher" class="flex gap-1"></div>
+            <!-- Dropdown chọn người đang thao tác -->
+            <div class="relative shrink-0" id="user-dropdown-wrapper">
+                <button type="button" id="user-dropdown-btn" onclick="toggleUserDropdown(event)"
+                    class="flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold text-white bg-rose-500 shadow-sm hover:opacity-95 active:scale-95 transition">
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    <span id="user-dropdown-label">Bích</span>
+                    <i data-lucide="chevron-down" class="w-4 h-4 opacity-90"></i>
+                </button>
+
+                <div id="user-dropdown-menu"
+                    class="hidden absolute right-0 mt-2 w-40 bg-white rounded-2xl shadow-xl border border-rose-100 py-1.5 z-50 overflow-hidden">
+                </div>
             </div>
         </div>
     </header>
@@ -135,7 +144,7 @@
                             </span>
                         </div>
                         <p class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">
-                            <span id="host-name">Bích</span> <span class="text-sm font-normal text-slate-600">chốt lịch & chọn món</span>
+                            <span id="host-name">Bích</span> <span class="text-sm font-normal text-slate-600">chốt lịch &amp; chọn món</span>
                         </p>
                     </div>
                 </div>
@@ -154,15 +163,22 @@
                     <div>
                         <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                             <i data-lucide="calendar-heart" class="w-5 h-5 text-rose-500"></i>
-                            Chọn Ngày & Buổi Rảnh
+                            Chọn Ngày &amp; Buổi Rảnh
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">Bấm vào ngày để chọn buổi rảnh (Sáng/Chiều/Tối) của <strong id="active-user-text" class="text-rose-600">Bích</strong></p>
+                        <p id="calendar-subtitle" class="text-xs text-slate-500 mt-0.5">
+                            Bấm vào ngày để chọn buổi &amp; khung giờ rảnh của <strong id="active-user-text" class="text-rose-600">Bích</strong>
+                        </p>
                     </div>
 
-                    <div class="flex items-center gap-3 text-xs bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Đủ 4 người</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> 3 người</span>
-                        <span class="flex items-center gap-1"><i data-lucide="star" class="w-3 h-3 text-rose-500 fill-rose-500"></i> Đã chốt</span>
+                    <div class="inline-flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/60 shrink-0">
+                        <button type="button" id="tab-calendar-all" onclick="switchCalendarTab('all')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-rose-600 shadow-2xs">
+                            Tất cả
+                        </button>
+                        <button type="button" id="tab-calendar-mine" onclick="switchCalendarTab('mine')"
+                            class="px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-700">
+                            Lịch của tôi
+                        </button>
                     </div>
                 </div>
 
@@ -191,11 +207,13 @@
             <div class="lg:col-span-5 space-y-6">
 
                 <!-- Box 1: KẾT QUẢ CHỐT KÈO -->
-                <div class="bg-gradient-to-br from-rose-500 to-pink-600 rounded-3xl p-5 sm:p-6 text-white shadow-lg shadow-rose-200/70 relative overflow-hidden">
-                    <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none">
-                        <i data-lucide="party-popper" class="w-32 h-32"></i>
+                <div class="bg-gradient-to-br from-rose-500 to-pink-600 rounded-3xl p-5 sm:p-6 text-white shadow-lg shadow-rose-200/70 relative overflow-visible">
+                    <div class="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+                        <div class="absolute right-0 bottom-0 opacity-10">
+                            <i data-lucide="party-popper" class="w-32 h-32"></i>
+                        </div>
                     </div>
-                    
+
                     <div class="flex items-center justify-between mb-3">
                         <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs font-bold tracking-wide uppercase">
                             Kèo Chính Thức Tháng <span id="card-month-num">12</span>
@@ -207,27 +225,73 @@
 
                     <div id="final-decision-display" class="space-y-3 my-4"></div>
 
+                    <!-- Khối ngày thành viên đề xuất cho Host -->
+                    <div id="host-proposals-wrapper" class="hidden bg-white/15 backdrop-blur-xs rounded-2xl p-3 border border-white/20 space-y-2 mb-3">
+                        <div class="flex items-center justify-between text-[11px] font-bold text-amber-200">
+                            <span class="flex items-center gap-1">
+                                <i data-lucide="calendar-check-2" class="w-3.5 h-3.5"></i>
+                                Thời gian thành viên đề xuất:
+                            </span>
+                            <span class="text-[10px] font-normal text-rose-100">Bấm để áp dụng</span>
+                        </div>
+                        <div id="host-member-proposals" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+
                     <!-- Form dành riêng cho Host -->
                     <div id="host-control-panel" class="mt-4 pt-4 border-t border-white/20 space-y-3">
                         <p class="text-xs font-semibold text-rose-100 flex items-center gap-1.5">
                             <i data-lucide="crown" class="w-4 h-4 text-amber-300"></i>
                             Bảng quyền lực của <span id="panel-host-name" class="underline">Bích</span>:
                         </p>
-                        
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[11px] text-rose-100 mb-1">Chọn ngày & buổi đi chơi</label>
+                                <label class="block text-[11px] text-rose-100 mb-1">Chọn ngày &amp; buổi đi chơi</label>
                                 <select id="host-date-select" class="w-full bg-white/95 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-amber-300"></select>
                             </div>
-                            <div>
-                                <label class="block text-[11px] text-rose-100 mb-1">Giờ hẹn cụ thể</label>
-                                <input type="time" id="host-time-input" value="18:30" class="w-full bg-white/95 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium focus:outline-none focus:ring-2 focus:ring-amber-300">
+                            <div class="relative" id="host-time-picker-wrapper">
+                                <label class="block text-[11px] text-rose-100 mb-1">Giờ hẹn cụ thể (24h)</label>
+                                <div class="relative flex items-center">
+                                    <input type="text" id="host-time-input" value="18:30" maxlength="5" inputmode="numeric" placeholder="HH:MM"
+                                        oninput="handleHostTimeNumericInput(this)"
+                                        onblur="normalizeHostTime24h(this)"
+                                        class="w-full bg-white/95 text-slate-800 text-sm rounded-xl pl-3 pr-9 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-300">
+                                    <button type="button" id="host-time-picker-btn" onclick="toggleHostTimePicker(event)" title="Chọn giờ nhanh"
+                                        class="absolute right-1.5 w-7 h-7 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition">
+                                        <i data-lucide="clock" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+
+                                <div id="host-time-picker-menu" class="hidden fixed w-48 bg-white rounded-2xl shadow-2xl border border-rose-100 p-3 z-50 text-slate-800">
+                                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Chọn giờ</span>
+                                        <span id="host-time-picker-preview" class="text-xs font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md">18:30</span>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <div>
+                                            <span class="block text-[10px] font-semibold text-slate-400 text-center mb-1">Giờ</span>
+                                            <div id="host-picker-hours" class="h-36 overflow-y-auto space-y-0.5 pr-1"></div>
+                                        </div>
+                                        <div>
+                                            <span class="block text-[10px] font-semibold text-slate-400 text-center mb-1">Phút</span>
+                                            <div id="host-picker-minutes" class="h-36 overflow-y-auto space-y-0.5 pr-1"></div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div>
-                            <label class="block text-[11px] text-rose-100 mb-1">Chốt món ăn / Địa điểm</label>
-                            <input type="text" id="host-food-input" placeholder="VD: Lẩu Haidilao, Nướng BBQ, Cafe..." class="w-full bg-white/95 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] text-rose-100 mb-1">Chốt món ăn</label>
+                                <input type="text" id="host-food-input" placeholder="VD: Lẩu Haidilao, Nướng BBQ..."
+                                    class="w-full bg-white/95 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-rose-100 mb-1">Địa điểm / Tên quán</label>
+                                <input type="text" id="host-address-input" placeholder="VD: Vincom Trần Duy Hưng..."
+                                    class="w-full bg-white/95 text-slate-800 text-sm rounded-xl px-3 py-2 font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300">
+                            </div>
                         </div>
 
                         <div class="flex gap-2 pt-1">
@@ -243,12 +307,40 @@
                         </div>
                     </div>
 
-                    <!-- Thông báo nếu người đang xem không phải Host -->
-                    <div id="non-host-notice" class="hidden mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-rose-100">
-                        <span>Chỉ <strong id="notice-host-name">Bích</strong> mới có quyền chốt kèo tháng này.</span>
-                        <button type="button" onclick="copySummaryToClipboard()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition">
-                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy lịch
-                        </button>
+                    <!-- Thông báo & đề xuất buổi nếu người đang xem không phải Host -->
+                    <div id="non-host-notice" class="hidden mt-4 pt-3 border-t border-white/20 space-y-3 text-xs text-rose-100">
+                        <div class="flex items-center justify-between">
+                            <span>Chỉ <strong id="notice-host-name">Bích</strong> mới có quyền chốt kèo tháng này.</span>
+                            <button type="button" onclick="copySummaryToClipboard()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-lg font-medium flex items-center gap-1 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy lịch
+                            </button>
+                        </div>
+
+                        <div id="member-proposal-active-wrapper" class="hidden space-y-2 pt-2 border-t border-white/15">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-amber-300"></i>
+                                    <span>Đề xuất buổi bạn muốn đi nhất</span>
+                                </span>
+                                <span id="member-proposal-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white"></span>
+                            </div>
+                            <div id="member-proposal-form" class="flex items-center gap-2">
+                                <select id="member-proposal-day-select" class="flex-1 bg-white/95 text-slate-800 text-xs sm:text-sm rounded-xl px-3 py-2 font-semibold focus:outline-none focus:ring-2 focus:ring-amber-300"></select>
+                                <button type="button" id="submit-member-proposal-btn" onclick="saveMemberDayProposal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition shrink-0">
+                                    Đề xuất
+                                </button>
+                            </div>
+                            <div id="member-proposal-locked-box" class="hidden flex items-center justify-between gap-2.5 bg-white/15 backdrop-blur-xs border border-white/25 rounded-2xl px-3 py-2">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <i data-lucide="calendar-check-2" class="w-4 h-4 text-amber-200 shrink-0"></i>
+                                    <span id="member-proposal-locked-text" class="text-xs font-bold text-white truncate"></span>
+                                </div>
+                                <button type="button" id="clear-member-proposal-btn" onclick="clearMemberDayProposal()" class="bg-white/15 hover:bg-white/25 text-white font-semibold text-[11px] px-2.5 py-1.5 rounded-xl border border-white/15 transition shrink-0 flex items-center gap-1" title="Hủy đề xuất để chọn lại">
+                                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                    <span>Chọn lại</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -297,10 +389,10 @@
         </div>
     </div>
 
-    <!-- Modal Chọn Buổi Trong Ngày -->
-    <div id="day-detail-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-rose-100">
-            <div class="flex items-center justify-between mb-3">
+    <!-- Modal Chọn Buổi & Khung Giờ Trong Ngày -->
+    <div id="day-detail-modal" onclick="if (event.target === this) closeDayModal()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-xl border border-rose-100 max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3 shrink-0">
                 <div>
                     <span id="modal-day-weekday" class="text-xs font-bold uppercase tracking-wider text-rose-500">Chủ Nhật</span>
                     <h3 id="modal-day-title" class="text-xl font-bold text-slate-800">Ngày 13/12/2026</h3>
@@ -310,31 +402,28 @@
                 </button>
             </div>
 
-            <!-- Khu vực chọn buổi của người đang thao tác -->
-            <div id="modal-edit-section" class="bg-rose-50/70 rounded-2xl p-4 border border-rose-100 mb-4">
-                <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-xs font-bold text-slate-700">Lịch rảnh của <span id="modal-active-user" class="text-rose-600">Bích</span>:</span>
-                    <button type="button" onclick="toggleAllSessionsForActiveDay()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 underline">
-                        Chọn / Bỏ cả ngày
-                    </button>
-                </div>
-                <div id="modal-session-buttons" class="grid grid-cols-3 gap-2"></div>
-            </div>
-
             <!-- Thông báo chỉ xem khi mở lịch người khác -->
-            <div id="modal-readonly-notice" class="hidden bg-slate-100 rounded-2xl p-3.5 border border-slate-200 mb-4 text-xs text-slate-600 flex items-center gap-2">
+            <div id="modal-readonly-notice" class="hidden bg-slate-100 rounded-2xl p-3.5 border border-slate-200 mb-3 text-xs text-slate-600 flex items-center gap-2 shrink-0">
                 <i data-lucide="eye" class="w-4 h-4 text-slate-500 shrink-0"></i>
                 <span>Bạn đang xem lịch của <strong id="modal-readonly-user" class="text-slate-800">Dương</strong> (chế độ chỉ xem, không thể sửa thay).</span>
             </div>
 
-            <div>
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Chi tiết cả nhóm trong ngày này</h4>
-                <div id="modal-group-breakdown" class="space-y-2.5"></div>
+            <!-- Thanh thao tác nhanh chọn/bỏ cả ngày -->
+            <div id="modal-quick-bar" class="flex items-center justify-between mb-3 px-1 shrink-0">
+                <span class="text-xs font-bold text-slate-700">Lịch rảnh của <span id="modal-active-user" class="text-rose-600">Bích</span>:</span>
+                <button type="button" onclick="toggleAllSessionsForActiveDay()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 underline">
+                    <span id="modal-toggle-all-label">Chọn / Bỏ cả ngày</span>
+                </button>
             </div>
 
-            <button type="button" id="modal-confirm-btn" onclick="confirmDayModal()" class="mt-5 w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm transition">
-                Xong
-            </button>
+            <!-- Danh sách buổi & khoảng giờ -->
+            <div id="modal-session-buttons" class="space-y-2.5 overflow-y-auto pr-1 flex-grow"></div>
+
+            <div id="modal-footer-actions" class="mt-4 pt-3 border-t border-slate-100 shrink-0">
+                <button type="button" id="modal-confirm-btn" onclick="confirmDayModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-xl text-sm transition">
+                    Lưu lịch rảnh
+                </button>
+            </div>
         </div>
     </div>
 
@@ -368,9 +457,9 @@
         ];
 
         const SESSIONS = [
-            { id: 'sang', label: 'Sáng', short: 'S', icon: 'sunrise', timeHint: '08:00 - 11:30' },
-            { id: 'chieu', label: 'Chiều', short: 'C', icon: 'sun', timeHint: '13:30 - 17:30' },
-            { id: 'toi', label: 'Tối', short: 'T', icon: 'moon', timeHint: '18:00 - 22:00' }
+            { id: 'sang', label: 'Sáng', short: 'S', icon: 'sunrise', timeHint: '06:00 - 12:00', minTime: '06:00', maxTime: '12:00', defaultStart: '08:30', defaultEnd: '11:30' },
+            { id: 'chieu', label: 'Chiều', short: 'C', icon: 'sun', timeHint: '12:00 - 18:00', minTime: '12:00', maxTime: '18:00', defaultStart: '14:00', defaultEnd: '17:30' },
+            { id: 'toi', label: 'Tối', short: 'T', icon: 'moon', timeHint: '18:00 - 23:59', minTime: '18:00', maxTime: '23:59', defaultStart: '18:30', defaultEnd: '22:00' }
         ];
 
         const BASE_YEAR = 2026;
@@ -381,17 +470,22 @@
             currentMonth: 12,
             loggedInUserId: null,
             activeUserId: null,
+            calendarTab: 'all',
             selectedModalDay: null,
             draftModalSessions: [],
+            draftModalTimes: {},
             currentMonthData: {
                 availability: { bich: {}, duong: {}, thuy: {}, my: {} },
+                sessionTimes: { bich: {}, duong: {}, thuy: {}, my: {} },
                 foods: [],
+                dayProposals: {},
                 finalDecision: {
                     isLocked: false,
                     day: null,
                     session: 'toi',
                     time: '18:30',
-                    food: ''
+                    food: '',
+                    address: ''
                 }
             }
         };
@@ -410,26 +504,78 @@
 
         function normalizeMonthData(raw) {
             const baseAvail = { bich: {}, duong: {}, thuy: {}, my: {} };
+            const baseTimes = { bich: {}, duong: {}, thuy: {}, my: {} };
             if (raw && raw.availability) {
                 MEMBERS.forEach(m => {
                     baseAvail[m.id] = raw.availability[m.id] || {};
                 });
             }
+            if (raw && raw.sessionTimes) {
+                MEMBERS.forEach(m => {
+                    baseTimes[m.id] = raw.sessionTimes[m.id] || {};
+                });
+            }
+            const baseProposals = {};
+            if (raw && raw.dayProposals && typeof raw.dayProposals === 'object') {
+                MEMBERS.forEach(m => {
+                    const rawVal = raw.dayProposals[m.id];
+                    if (typeof rawVal === 'string' && rawVal.includes('-')) {
+                        const [dPart, sPart] = rawVal.split('-');
+                        const dNum = Number(dPart);
+                        if (Number.isInteger(dNum) && dNum >= 1 && dNum <= 31 && SESSIONS.some(s => s.id === sPart)) {
+                            baseProposals[m.id] = `${dNum}-${sPart}`;
+                        }
+                    }
+                });
+            }
             return {
                 availability: baseAvail,
+                sessionTimes: baseTimes,
                 foods: Array.isArray(raw?.foods) ? raw.foods : [],
+                dayProposals: baseProposals,
                 finalDecision: {
                     isLocked: Boolean(raw?.finalDecision?.isLocked),
                     day: raw?.finalDecision?.day ?? null,
                     session: raw?.finalDecision?.session || 'toi',
                     time: raw?.finalDecision?.time || '18:30',
-                    food: raw?.finalDecision?.food || ''
+                    food: raw?.finalDecision?.food || '',
+                    address: raw?.finalDecision?.address || ''
                 }
             };
         }
 
         function ensureMonthData() {
             return state.currentMonthData;
+        }
+
+        function getSessionTimeRange(userId, dayKey, sessionId) {
+            const sess = SESSIONS.find(s => s.id === sessionId) || SESSIONS[2];
+            const saved = state.currentMonthData.sessionTimes?.[userId]?.[dayKey]?.[sessionId];
+            if (saved && saved.start && saved.end) {
+                return { start: saved.start, end: saved.end };
+            }
+            return { start: sess.defaultStart, end: sess.defaultEnd };
+        }
+
+        function isTimeWithinSession(sessionId, start, end) {
+            const sess = SESSIONS.find(s => s.id === sessionId);
+            if (!sess) return { valid: false, reason: 'Buổi không hợp lệ.' };
+            if (!start || !end) return { valid: false, reason: `Vui lòng điền đủ giờ bắt đầu và kết thúc cho buổi ${sess.label}.` };
+            if (start < sess.minTime || end > sess.maxTime) {
+                return { valid: false, reason: `Buổi ${sess.label} chỉ cho phép trong khoảng ${sess.minTime} – ${sess.maxTime}!` };
+            }
+            if (start >= end) {
+                return { valid: false, reason: `Giờ bắt đầu phải sớm hơn giờ kết thúc trong buổi ${sess.label}.` };
+            }
+            return { valid: true };
+        }
+
+        function parseValid24hTime(rawVal) {
+            if (!rawVal) return null;
+            const trimmed = String(rawVal).trim();
+            const match = trimmed.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+            if (!match) return null;
+            return `${match[1].padStart(2, '0')}:${match[2]}`;
         }
 
         function subscribeCurrentMonth() {
@@ -441,7 +587,7 @@
             unsubscribeMonth = onSnapshot(docRef, (snap) => {
                 if (statusEl) statusEl.textContent = 'Realtime ✓';
                 state.currentMonthData = snap.exists() ? normalizeMonthData(snap.data()) : normalizeMonthData(null);
-                if (state.activeUserId) {
+                if (state.loggedInUserId && state.activeUserId) {
                     renderAll();
                 }
             }, (err) => {
@@ -460,7 +606,7 @@
             const optionsContainer = document.getElementById('identity-options');
             const currentHost = getHostForMonth(state.currentYear, state.currentMonth);
 
-            if (state.activeUserId) {
+            if (state.loggedInUserId && state.activeUserId) {
                 gate.classList.add('hidden');
                 return;
             }
@@ -485,6 +631,11 @@
             lucide.createIcons();
         }
 
+        function reopenIdentityGate() {
+            state.loggedInUserId = null;
+            renderIdentityGate();
+        }
+
         function selectInitialIdentity(userId) {
             state.loggedInUserId = userId;
             state.activeUserId = userId;
@@ -503,10 +654,10 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const bgColor = type === 'success' ? 'bg-slate-800 text-white' : 'bg-rose-600 text-white';
-            
+
             toast.className = `${bgColor} px-4 py-2.5 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-0 opacity-100`;
             toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="w-4 h-4 text-amber-400"></i> <span>${message}</span>`;
-            
+
             container.appendChild(toast);
             lucide.createIcons();
 
@@ -517,13 +668,18 @@
         }
 
         function renderAll() {
-            if (!state.activeUserId) {
+            if (!state.loggedInUserId || !state.activeUserId) {
                 renderIdentityGate();
                 return;
             }
             const monthData = ensureMonthData();
             const host = getHostForMonth(state.currentYear, state.currentMonth);
             const activeUser = MEMBERS.find(m => m.id === state.activeUserId);
+
+            const greetingEl = document.getElementById('header-user-greeting');
+            if (greetingEl && activeUser) {
+                greetingEl.textContent = `${activeUser.name} ơi lên kèo thôi nào!`;
+            }
 
             renderUserSwitcher();
             renderHeaderInfo(host, activeUser);
@@ -534,27 +690,72 @@
             if (state.selectedModalDay) {
                 renderDayModalContent();
             }
-            
+
             lucide.createIcons();
         }
 
         function renderUserSwitcher() {
-            const container = document.getElementById('user-switcher');
-            container.innerHTML = MEMBERS.map(member => {
-                const isActive = member.id === state.activeUserId;
-                return `
-                    <button type="button" onclick="switchUser('${member.id}')" 
-                        class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 ${
-                            isActive 
-                            ? `${member.color} text-white shadow-sm` 
-                            : 'text-slate-600 hover:bg-white/80'
-                        }">
-                        <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white' : member.color}"></span>
-                        ${member.name}
-                    </button>
-                `;
-            }).join('');
+            const activeUser = MEMBERS.find(m => m.id === state.activeUserId) || MEMBERS[0];
+            const btn = document.getElementById('user-dropdown-btn');
+            const label = document.getElementById('user-dropdown-label');
+            const menu = document.getElementById('user-dropdown-menu');
+
+            if (btn && activeUser) {
+                btn.className = `flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold text-white ${activeUser.color} shadow-sm hover:opacity-95 active:scale-95 transition`;
+            }
+            if (label && activeUser) {
+                label.textContent = activeUser.name;
+            }
+            if (menu) {
+                menu.innerHTML = MEMBERS.map(member => {
+                    const isSelected = member.id === state.activeUserId;
+                    return `
+                        <button type="button" onclick="selectDropdownUser('${member.id}')"
+                            class="w-full px-3.5 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between hover:bg-rose-50/80 transition ${
+                                isSelected ? 'font-bold bg-rose-50/50 text-slate-900' : 'font-medium text-slate-600'
+                            }">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${member.color}"></span>
+                                <span>${member.name}</span>
+                            </span>
+                            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-rose-500"></i>' : ''}
+                        </button>
+                    `;
+                }).join('');
+            }
         }
+
+        function toggleUserDropdown(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('user-dropdown-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+        function selectDropdownUser(userId) {
+            const menu = document.getElementById('user-dropdown-menu');
+            if (menu) menu.classList.add('hidden');
+            state.loggedInUserId = userId;
+            state.activeUserId = userId;
+            if (state.selectedModalDay) {
+                const dayKey = String(state.selectedModalDay);
+                state.draftModalSessions = [...(state.currentMonthData.availability[userId]?.[dayKey] || [])];
+                state.draftModalTimes = {};
+                SESSIONS.forEach(s => {
+                    state.draftModalTimes[s.id] = getSessionTimeRange(userId, dayKey, s.id);
+                });
+            }
+            const user = MEMBERS.find(m => m.id === userId);
+            if (user) showToast(`Đã chuyển sang tài khoản của ${user.name}!`);
+            renderAll();
+        }
+
+        document.addEventListener('click', (event) => {
+            const wrapper = document.getElementById('user-dropdown-wrapper');
+            const menu = document.getElementById('user-dropdown-menu');
+            if (wrapper && menu && !wrapper.contains(event.target)) {
+                menu.classList.add('hidden');
+            }
+        });
 
         function renderHeaderInfo(host, activeUser) {
             document.getElementById('current-year-label').textContent = `Năm ${state.currentYear}`;
@@ -571,13 +772,41 @@
             document.getElementById('food-host-name').textContent = host.name;
 
             const activeUserText = document.getElementById('active-user-text');
-            activeUserText.textContent = activeUser.name;
-            activeUserText.className = `font-bold ${activeUser.text}`;
+            if (activeUserText) {
+                activeUserText.textContent = activeUser.name;
+                activeUserText.className = `font-bold ${activeUser.text}`;
+            }
+        }
+
+        function switchCalendarTab(tab) {
+            if (tab !== 'all' && tab !== 'mine') return;
+            state.calendarTab = tab;
+            renderAll();
         }
 
         function renderCalendar(monthData) {
             const grid = document.getElementById('calendar-grid');
+            const subtitleEl = document.getElementById('calendar-subtitle');
+            const tabAllBtn = document.getElementById('tab-calendar-all');
+            const tabMineBtn = document.getElementById('tab-calendar-mine');
             grid.innerHTML = '';
+
+            const isMineTab = state.calendarTab === 'mine';
+            const activeUser = MEMBERS.find(m => m.id === state.activeUserId) || MEMBERS[0];
+
+            if (subtitleEl) {
+                subtitleEl.innerHTML = isMineTab
+                    ? `Đang xem lịch &amp; khung giờ của <strong class="${activeUser.text}">${activeUser.name}</strong>`
+                    : `Bấm vào ngày để chọn buổi &amp; khung giờ rảnh của <strong id="active-user-text" class="${activeUser.text}">${activeUser.name}</strong>`;
+            }
+            if (tabAllBtn && tabMineBtn) {
+                tabAllBtn.className = !isMineTab
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-rose-600 shadow-2xs'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-700';
+                tabMineBtn.className = isMineTab
+                    ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white text-rose-600 shadow-2xs'
+                    : 'px-3 py-1.5 rounded-xl text-xs font-semibold transition text-slate-500 hover:text-slate-700';
+            }
 
             const firstDay = new Date(state.currentYear, state.currentMonth - 1, 1).getDay();
             const startOffset = firstDay === 0 ? 6 : firstDay - 1;
@@ -607,6 +836,8 @@
                 let bgClass = 'bg-white border-slate-100 hover:border-rose-300';
                 if (isFinalDay) {
                     bgClass = 'bg-rose-50 border-2 border-rose-500 shadow-sm shadow-rose-100';
+                } else if (isMineTab) {
+                    if (isCurrentUserFree) bgClass = `${activeUser.lightBg} ${activeUser.border}`;
                 } else if (maxSessionCount === 4) {
                     bgClass = 'bg-emerald-50/90 border-emerald-300 hover:border-emerald-400';
                 } else if (maxSessionCount === 3) {
@@ -624,19 +855,25 @@
                     `<span class="w-4 h-4 rounded-full text-[9px] font-bold text-white flex items-center justify-center ${m.color}" title="${m.name}">${m.initial}</span>`
                 ).join('');
 
-                const sessionDotsHtml = SESSIONS.map(s => {
-                    const c = sessionCounts[s.id];
-                    const dotColor = c === 4 ? 'bg-emerald-600 text-white' : c === 3 ? 'bg-amber-500 text-white' : c > 0 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-400';
-                    return `<span class="px-1 py-0.5 rounded text-[9px] font-bold ${dotColor}">${s.short}:${c}</span>`;
-                }).join('');
+                const sessionDotsHtml = isMineTab
+                    ? activeUserSessions.map(sid => {
+                        const so = SESSIONS.find(x => x.id === sid);
+                        const range = getSessionTimeRange(activeUser.id, dayKey, sid);
+                        return `<span class="px-1 py-0.5 rounded text-[9px] font-bold ${activeUser.color} text-white" title="${range.start}–${range.end}">${so ? so.short : sid}</span>`;
+                    }).join('')
+                    : SESSIONS.map(s => {
+                        const c = sessionCounts[s.id];
+                        const dotColor = c === 4 ? 'bg-emerald-600 text-white' : c === 3 ? 'bg-amber-500 text-white' : c > 0 ? 'bg-slate-200 text-slate-700' : 'bg-slate-100 text-slate-400';
+                        return `<span class="px-1 py-0.5 rounded text-[9px] font-bold ${dotColor}">${s.short}:${c}</span>`;
+                    }).join('');
 
                 dayBtn.innerHTML = `
                     <div class="flex items-center justify-between w-full">
                         <span class="text-xs sm:text-sm font-bold ${isFinalDay ? 'text-rose-600' : 'text-slate-700'}">${day}</span>
-                        ${isFinalDay ? '<i data-lucide="star" class="w-3.5 h-3.5 text-rose-500 fill-rose-500"></i>' : (isCurrentUserFree ? `<span class="w-2 h-2 rounded-full ${MEMBERS.find(m => m.id === state.activeUserId).color}"></span>` : '')}
+                        ${isFinalDay ? '<i data-lucide="star" class="w-3.5 h-3.5 text-rose-500 fill-rose-500"></i>' : (isCurrentUserFree ? `<span class="w-2 h-2 rounded-full ${activeUser.color}"></span>` : '')}
                     </div>
                     <div class="flex flex-wrap gap-0.5 my-0.5">${sessionDotsHtml}</div>
-                    <div class="flex items-center gap-0.5 min-h-[16px]">${avatarsHtml}</div>
+                    <div class="flex items-center gap-0.5 min-h-[16px]">${isMineTab ? '' : avatarsHtml}</div>
                 `;
 
                 grid.appendChild(dayBtn);
@@ -656,10 +893,38 @@
             }).join('');
         }
 
+        function getFull4Slots(monthData) {
+            const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+            const slots = [];
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayKey = String(day);
+                SESSIONS.forEach(s => {
+                    const count = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id)).length;
+                    if (count === 4) {
+                        const dateObj = new Date(state.currentYear, state.currentMonth - 1, day);
+                        const weekdayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+                        slots.push({
+                            key: `${day}-${s.id}`,
+                            day,
+                            sessionId: s.id,
+                            sessionLabel: s.label,
+                            label: `${s.label}, ${weekdayNames[dateObj.getDay()]} ngày ${day}/${state.currentMonth}`
+                        });
+                    }
+                });
+            }
+            return slots;
+        }
+
         function renderHostPanel(monthData, host) {
             const isHost = state.loggedInUserId === host.id && state.activeUserId === host.id;
-            document.getElementById('host-control-panel').classList.toggle('hidden', !isHost);
-            document.getElementById('non-host-notice').classList.toggle('hidden', isHost);
+            const hostPanel = document.getElementById('host-control-panel');
+            const nonHostNotice = document.getElementById('non-host-notice');
+            const proposalsWrapper = document.getElementById('host-proposals-wrapper');
+            const proposalsContainer = document.getElementById('host-member-proposals');
+
+            hostPanel.classList.toggle('hidden', !isHost);
+            nonHostNotice.classList.toggle('hidden', isHost);
 
             const decision = monthData.finalDecision;
             const badge = document.getElementById('lock-status-badge');
@@ -675,14 +940,28 @@
                 if (saveBtnText) saveBtnText.textContent = 'Cập nhật kèo';
                 display.innerHTML = `
                     <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-3.5 space-y-1.5">
-                        <div class="text-sm font-bold flex items-center gap-2">
-                            <i data-lucide="calendar" class="w-4 h-4 text-amber-200"></i>
-                            <span>${sessObj.label}, Ngày ${decision.day}/${state.currentMonth}/${state.currentYear} • ${decision.time || '18:30'}</span>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="text-sm font-bold flex items-center gap-2">
+                                <i data-lucide="calendar" class="w-4 h-4 text-amber-200"></i>
+                                <span>${sessObj.label}, Ngày ${decision.day}/${state.currentMonth}/${state.currentYear} • ${decision.time || '18:30'}</span>
+                            </div>
+                            ${isHost ? `
+                                <button type="button" onclick="reopenHostControlPanel()"
+                                    class="px-2 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-[11px] font-bold text-white transition">
+                                    Mở sửa
+                                </button>
+                            ` : ''}
                         </div>
                         <div class="text-sm font-bold flex items-center gap-2">
                             <i data-lucide="utensils" class="w-4 h-4 text-amber-200"></i>
                             <span>${decision.food || 'Tùy chọn tại quán'}</span>
                         </div>
+                        ${decision.address ? `
+                            <div class="text-xs text-rose-100 flex items-center gap-2">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-200"></i>
+                                <span>${decision.address}</span>
+                            </div>
+                        ` : ''}
                     </div>
                 `;
             } else {
@@ -697,39 +976,237 @@
                 `;
             }
 
-            const selectEl = document.getElementById('host-date-select');
-            const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
-            const candidates = [];
+            const full4Slots = getFull4Slots(monthData);
 
-            for (let d = 1; d <= daysInMonth; d++) {
-                const dayKey = String(d);
-                SESSIONS.forEach(s => {
-                    const freeUsers = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id));
-                    if (freeUsers.length >= 3) {
-                        candidates.push({
-                            value: `${d}-${s.id}`,
-                            label: `${s.label} ${d}/${state.currentMonth} (${freeUsers.length}/4: ${freeUsers.map(u => u.name).join(', ')})`,
-                            count: freeUsers.length
-                        });
+            if (isHost) {
+                const proposalEntries = MEMBERS.filter(m => m.id !== host.id && monthData.dayProposals?.[m.id]);
+                if (!decision.isLocked && proposalEntries.length > 0 && proposalsWrapper && proposalsContainer) {
+                    proposalsWrapper.classList.remove('hidden');
+                    proposalsContainer.innerHTML = proposalEntries.map(m => {
+                        const slotKey = monthData.dayProposals[m.id];
+                        const [pDay, pSess] = slotKey.split('-');
+                        const sessObj = SESSIONS.find(s => s.id === pSess) || SESSIONS[2];
+                        const memberTime = getSessionTimeRange(m.id, pDay, pSess);
+                        return `
+                            <button type="button" onclick="applyProposedSlot('${slotKey}', '${memberTime.start}')"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/95 hover:bg-amber-300 text-slate-800 text-[11px] font-bold shadow-2xs transition">
+                                <span class="w-2 h-2 rounded-full ${m.color}"></span>
+                                <span>${m.name}: ${sessObj.label} ${pDay}/${state.currentMonth} (${memberTime.start}–${memberTime.end})</span>
+                            </button>
+                        `;
+                    }).join('');
+                } else if (proposalsWrapper) {
+                    proposalsWrapper.classList.add('hidden');
+                }
+
+                const selectEl = document.getElementById('host-date-select');
+                const daysInMonth = new Date(state.currentYear, state.currentMonth, 0).getDate();
+                const candidates = [];
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dayKey = String(d);
+                    SESSIONS.forEach(s => {
+                        const freeUsers = MEMBERS.filter(m => (monthData.availability[m.id]?.[dayKey] || []).includes(s.id));
+                        if (freeUsers.length >= 3) {
+                            candidates.push({
+                                value: `${d}-${s.id}`,
+                                label: `${s.label} ${d}/${state.currentMonth} (${freeUsers.length}/4: ${freeUsers.map(u => u.name).join(', ')})`,
+                                count: freeUsers.length
+                            });
+                        }
+                    });
+                }
+
+                candidates.sort((a, b) => b.count - a.count);
+                if (candidates.length > 0) {
+                    selectEl.innerHTML = candidates.map(c => `<option value="${c.value}">${c.label}</option>`).join('');
+                } else {
+                    selectEl.innerHTML = `<option value="1-toi">Tối 1/${state.currentMonth} (Chưa có buổi ≥3 người)</option>`;
+                }
+
+                if (decision.day) {
+                    const targetVal = `${decision.day}-${decision.session || 'toi'}`;
+                    if ([...selectEl.options].some(o => o.value === targetVal)) {
+                        selectEl.value = targetVal;
                     }
-                });
-            }
-
-            candidates.sort((a, b) => b.count - a.count);
-            if (candidates.length > 0) {
-                selectEl.innerHTML = candidates.map(c => `<option value="${c.value}">${c.label}</option>`).join('');
+                }
+                if (decision.time) document.getElementById('host-time-input').value = decision.time;
+                if (decision.food) document.getElementById('host-food-input').value = decision.food;
+                const addrInput = document.getElementById('host-address-input');
+                if (addrInput && decision.address) addrInput.value = decision.address;
             } else {
-                selectEl.innerHTML = `<option value="1-toi">Tối 1/${state.currentMonth} (Chưa có buổi ≥3 người)</option>`;
-            }
+                if (proposalsWrapper) proposalsWrapper.classList.add('hidden');
+                const proposalActiveWrapper = document.getElementById('member-proposal-active-wrapper');
+                const proposalForm = document.getElementById('member-proposal-form');
+                const proposalLockedBox = document.getElementById('member-proposal-locked-box');
+                const proposalLockedText = document.getElementById('member-proposal-locked-text');
+                const proposalBadge = document.getElementById('member-proposal-badge');
+                const proposalSelect = document.getElementById('member-proposal-day-select');
 
-            if (decision.day) {
-                const targetVal = `${decision.day}-${decision.session || 'toi'}`;
-                if ([...selectEl.options].some(o => o.value === targetVal)) {
-                    selectEl.value = targetVal;
+                if (decision.isLocked || full4Slots.length === 0) {
+                    proposalActiveWrapper?.classList.add('hidden');
+                } else {
+                    proposalActiveWrapper?.classList.remove('hidden');
+                    const myProposal = monthData.dayProposals?.[state.loggedInUserId];
+                    proposalSelect.innerHTML = full4Slots.map(opt => {
+                        const myTime = getSessionTimeRange(state.loggedInUserId, String(opt.day), opt.sessionId);
+                        return `<option value="${opt.key}">${opt.label} (${myTime.start}–${myTime.end})</option>`;
+                    }).join('');
+
+                    if (myProposal) {
+                        const [pDay, pSess] = myProposal.split('-');
+                        const sessObj = SESSIONS.find(s => s.id === pSess) || SESSIONS[2];
+                        const myTime = getSessionTimeRange(state.loggedInUserId, pDay, pSess);
+                        proposalBadge.classList.remove('hidden');
+                        proposalBadge.textContent = 'Đã gửi';
+                        proposalForm.classList.add('hidden');
+                        proposalLockedBox.classList.remove('hidden');
+                        proposalLockedText.textContent = `${sessObj.label}, ngày ${pDay}/${state.currentMonth} (${myTime.start}–${myTime.end})`;
+                    } else {
+                        proposalBadge.classList.add('hidden');
+                        proposalForm.classList.remove('hidden');
+                        proposalLockedBox.classList.add('hidden');
+                    }
                 }
             }
-            if (decision.time) document.getElementById('host-time-input').value = decision.time;
-            if (decision.food) document.getElementById('host-food-input').value = decision.food;
+        }
+
+        function handleHostTimeNumericInput(inputEl) {
+            if (!inputEl) return;
+            const digitsOnly = String(inputEl.value || '').replace(/\D/g, '').slice(0, 4);
+            inputEl.value = digitsOnly.length <= 2 ? digitsOnly : `${digitsOnly.slice(0, 2)}:${digitsOnly.slice(2)}`;
+            if (parseValid24hTime(inputEl.value)) syncHostTimePickerUI();
+        }
+
+        function normalizeHostTime24h(inputEl) {
+            if (!inputEl) return;
+            const formatted = parseValid24hTime(inputEl.value);
+            if (formatted) {
+                inputEl.value = formatted;
+                syncHostTimePickerUI();
+            } else {
+                showToast('Vui lòng nhập giờ theo định dạng 24h (VD: 08:30 hoặc 18:30)!', 'error');
+                inputEl.value = '18:30';
+                syncHostTimePickerUI();
+            }
+        }
+
+        function syncHostTimePickerUI() {
+            const inputEl = document.getElementById('host-time-input');
+            const previewEl = document.getElementById('host-time-picker-preview');
+            const hoursEl = document.getElementById('host-picker-hours');
+            const minutesEl = document.getElementById('host-picker-minutes');
+            if (!inputEl || !hoursEl || !minutesEl) return;
+
+            const valid = parseValid24hTime(inputEl.value) || '18:30';
+            const [curH, curM] = valid.split(':');
+            if (previewEl) previewEl.textContent = valid;
+
+            hoursEl.innerHTML = Array.from({ length: 24 }, (_, i) => {
+                const hStr = String(i).padStart(2, '0');
+                return `<button type="button" onclick="selectHostPickerPart('hour', '${hStr}')"
+                    class="w-full py-1 rounded-lg text-xs font-bold transition ${hStr === curH ? 'bg-rose-500 text-white' : 'text-slate-700 hover:bg-rose-50'}">${hStr}</button>`;
+            }).join('');
+
+            minutesEl.innerHTML = Array.from({ length: 12 }, (_, i) => {
+                const mStr = String(i * 5).padStart(2, '0');
+                return `<button type="button" onclick="selectHostPickerPart('minute', '${mStr}')"
+                    class="w-full py-1 rounded-lg text-xs font-bold transition ${mStr === curM ? 'bg-rose-500 text-white' : 'text-slate-700 hover:bg-rose-50'}">${mStr}</button>`;
+            }).join('');
+        }
+
+        let hostTimePickedFlags = { hour: false, minute: false };
+
+        function toggleHostTimePicker(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('host-time-picker-menu');
+            const wrapper = document.getElementById('host-time-picker-wrapper');
+            if (!menu || !wrapper) return;
+            const willOpen = menu.classList.contains('hidden');
+            if (willOpen) {
+                hostTimePickedFlags = { hour: false, minute: false };
+                syncHostTimePickerUI();
+                const rect = wrapper.getBoundingClientRect();
+                const menuWidth = 192;
+                const leftPos = Math.max(12, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 12));
+                const topPos = Math.min(rect.bottom + 6, window.innerHeight - 215);
+                menu.style.left = `${leftPos}px`;
+                menu.style.top = `${topPos}px`;
+                menu.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+            }
+        }
+
+        function selectHostPickerPart(part, val) {
+            const inputEl = document.getElementById('host-time-input');
+            const menu = document.getElementById('host-time-picker-menu');
+            if (!inputEl) return;
+            const valid = parseValid24hTime(inputEl.value) || '18:30';
+            let [h, m] = valid.split(':');
+            if (part === 'hour') { h = val; hostTimePickedFlags.hour = true; }
+            if (part === 'minute') { m = val; hostTimePickedFlags.minute = true; }
+            inputEl.value = `${h}:${m}`;
+            syncHostTimePickerUI();
+            if (hostTimePickedFlags.hour && hostTimePickedFlags.minute && menu) {
+                hostTimePickedFlags = { hour: false, minute: false };
+                setTimeout(() => menu.classList.add('hidden'), 120);
+            }
+        }
+
+        document.addEventListener('click', (event) => {
+            const pickerWrapper = document.getElementById('host-time-picker-wrapper');
+            const pickerMenu = document.getElementById('host-time-picker-menu');
+            if (pickerWrapper && pickerMenu && !pickerWrapper.contains(event.target)) {
+                pickerMenu.classList.add('hidden');
+            }
+        });
+
+        function applyProposedSlot(slotKey, proposedStartTime) {
+            const dateSelect = document.getElementById('host-date-select');
+            const timeInput = document.getElementById('host-time-input');
+            if (!dateSelect) return;
+            const exists = Array.from(dateSelect.options).some(opt => opt.value === slotKey);
+            if (!exists) {
+                const [dStr, sId] = slotKey.split('-');
+                const sessObj = SESSIONS.find(s => s.id === sId) || SESSIONS[2];
+                const opt = document.createElement('option');
+                opt.value = slotKey;
+                opt.textContent = `${sessObj.label}, ngày ${dStr}/${state.currentMonth}`;
+                dateSelect.appendChild(opt);
+            }
+            dateSelect.value = slotKey;
+            const validTime = parseValid24hTime(proposedStartTime);
+            if (timeInput && validTime) timeInput.value = validTime;
+            showToast(`Đã áp dụng ngày & giờ đề xuất (${validTime || '18:30'})!`);
+        }
+
+        async function saveMemberDayProposal() {
+            const host = getHostForMonth(state.currentYear, state.currentMonth);
+            if (!isOwnProfile() || state.loggedInUserId === host.id) return;
+            const chosenSlot = document.getElementById('member-proposal-day-select')?.value;
+            if (!chosenSlot) {
+                showToast('Vui lòng chọn một buổi đủ 4 người rảnh!', 'error');
+                return;
+            }
+            const nextProposals = {
+                ...(state.currentMonthData.dayProposals || {}),
+                [state.loggedInUserId]: chosenSlot
+            };
+            state.currentMonthData.dayProposals = nextProposals;
+            renderAll();
+            await saveMonthPatch({ dayProposals: nextProposals });
+            showToast('Đã gửi buổi đề xuất tới Host!');
+        }
+
+        async function clearMemberDayProposal() {
+            if (!isOwnProfile()) return;
+            const nextProposals = { ...(state.currentMonthData.dayProposals || {}) };
+            delete nextProposals[state.loggedInUserId];
+            state.currentMonthData.dayProposals = nextProposals;
+            renderAll();
+            await saveMonthPatch({ dayProposals: nextProposals });
+            showToast('Đã hủy đề xuất cũ, bạn có thể chọn lại!');
         }
 
         function renderFoodList(monthData) {
@@ -787,19 +1264,14 @@
             }).join('');
         }
 
-        function switchUser(userId) {
-            state.activeUserId = userId;
-            if (state.selectedModalDay) {
-                const dayKey = String(state.selectedModalDay);
-                state.draftModalSessions = [...(state.currentMonthData.availability[userId]?.[dayKey] || [])];
-            }
-            renderAll();
-        }
-
         function openDayModal(day) {
             state.selectedModalDay = day;
             const dayKey = String(day);
             state.draftModalSessions = [...(state.currentMonthData.availability[state.activeUserId]?.[dayKey] || [])];
+            state.draftModalTimes = {};
+            SESSIONS.forEach(s => {
+                state.draftModalTimes[s.id] = getSessionTimeRange(state.activeUserId, dayKey, s.id);
+            });
             const modal = document.getElementById('day-detail-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -810,33 +1282,10 @@
         function closeDayModal() {
             state.selectedModalDay = null;
             state.draftModalSessions = [];
+            state.draftModalTimes = {};
             const modal = document.getElementById('day-detail-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
-
-        async function confirmDayModal() {
-            if (!isOwnProfile()) {
-                closeDayModal();
-                return;
-            }
-            const day = state.selectedModalDay;
-            if (!day) {
-                closeDayModal();
-                return;
-            }
-            const dayKey = String(day);
-            const sessionsToSave = [...state.draftModalSessions];
-            closeDayModal();
-
-            await saveMonthPatch({
-                availability: {
-                    [state.loggedInUserId]: {
-                        [dayKey]: sessionsToSave
-                    }
-                }
-            });
-            showToast(`Đã lưu lịch rảnh ngày ${day}/${state.currentMonth}!`);
         }
 
         function renderDayModalContent() {
@@ -846,9 +1295,8 @@
             const dayKey = String(day);
             const dateObj = new Date(state.currentYear, state.currentMonth - 1, day);
             const weekdays = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-            const activeUser = MEMBERS.find(m => m.id === state.activeUserId);
+            const activeUser = MEMBERS.find(m => m.id === state.activeUserId) || MEMBERS[0];
             const monthData = state.currentMonthData;
-            const mySessions = state.draftModalSessions;
             const canEdit = isOwnProfile();
 
             document.getElementById('modal-day-weekday').textContent = weekdays[dateObj.getDay()];
@@ -856,49 +1304,172 @@
             document.getElementById('modal-active-user').textContent = activeUser.name;
             document.getElementById('modal-readonly-user').textContent = activeUser.name;
 
-            document.getElementById('modal-edit-section').classList.toggle('hidden', !canEdit);
             document.getElementById('modal-readonly-notice').classList.toggle('hidden', canEdit);
-            document.getElementById('modal-confirm-btn').textContent = canEdit ? 'Xong' : 'Đóng';
+            document.getElementById('modal-quick-bar').classList.toggle('hidden', !canEdit);
+            document.getElementById('modal-footer-actions').classList.toggle('hidden', !canEdit);
+            document.getElementById('modal-toggle-all-label').textContent =
+                state.draftModalSessions.length === SESSIONS.length ? 'Bỏ chọn tất cả' : 'Chọn cả ngày';
 
             document.getElementById('modal-session-buttons').innerHTML = SESSIONS.map(s => {
-                const selected = mySessions.includes(s.id);
-                return `
-                    <button type="button" onclick="toggleSessionAvailability(${day}, '${s.id}')"
-                        class="p-2.5 rounded-2xl border text-center transition flex flex-col items-center gap-1 ${
-                            selected
-                            ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
-                            : 'bg-white text-slate-700 border-rose-100 hover:border-rose-300'
-                        }">
-                        <i data-lucide="${s.icon}" class="w-4 h-4"></i>
-                        <span class="text-xs font-bold">${s.label}</span>
-                        <span class="text-[10px] opacity-80">${s.timeHint}</span>
-                    </button>
-                `;
-            }).join('');
+                const isSelected = state.draftModalSessions.includes(s.id);
+                const draftTime = state.draftModalTimes[s.id] || { start: s.defaultStart, end: s.defaultEnd };
 
-            document.getElementById('modal-group-breakdown').innerHTML = SESSIONS.map(s => {
-                const freeMembers = MEMBERS.filter(m => {
-                    if (canEdit && m.id === state.loggedInUserId) {
-                        return state.draftModalSessions.includes(s.id);
-                    }
+                const freeMembersInSlot = MEMBERS.filter(m => {
+                    if (m.id === activeUser.id && canEdit) return isSelected;
                     return (monthData.availability[m.id]?.[dayKey] || []).includes(s.id);
-                });
-                const badges = freeMembers.length > 0
-                    ? freeMembers.map(m => `<span class="px-2 py-0.5 rounded-full text-xs font-semibold text-white ${m.color}">${m.name}</span>`).join(' ')
-                    : `<span class="text-xs text-slate-400 italic">Chưa có ai rảnh</span>`;
+                }).map(m => ({
+                    ...m,
+                    range: (m.id === activeUser.id && canEdit) ? draftTime : getSessionTimeRange(m.id, dayKey, s.id)
+                }));
+
+                const timeInputBoxHtml = isSelected && canEdit
+                    ? `<div onclick="event.stopPropagation()" class="mt-2.5 bg-white rounded-xl p-2 border border-rose-200/80 flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-600">Giờ của bạn:</span>
+                        <div class="flex items-center gap-1.5">
+                            <input type="time" value="${draftTime.start}" min="${s.minTime}" max="${s.maxTime}"
+                                onchange="updateDraftSessionTime('${s.id}', 'start', this.value)"
+                                class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800">
+                            <span class="text-xs text-slate-400">→</span>
+                            <input type="time" value="${draftTime.end}" min="${s.minTime}" max="${s.maxTime}"
+                                onchange="updateDraftSessionTime('${s.id}', 'end', this.value)"
+                                class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-bold text-slate-800">
+                        </div>
+                       </div>`
+                    : '';
+
+                const memberChipsHtml = freeMembersInSlot.length > 0
+                    ? `<div class="mt-2 flex flex-wrap gap-1">
+                        ${freeMembersInSlot.map(m => `
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-slate-200/80 text-[10px] font-semibold text-slate-700">
+                                <span class="w-3.5 h-3.5 rounded-full ${m.color} text-white text-[8px] font-bold flex items-center justify-center">${m.initial}</span>
+                                <span>${m.name} (${m.range.start}–${m.range.end})</span>
+                            </span>
+                        `).join('')}
+                       </div>`
+                    : `<p class="mt-1.5 text-[11px] text-slate-400 italic">Chưa có ai rảnh</p>`;
 
                 return `
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-2">
-                        <div>
-                            <span class="text-xs font-bold text-slate-700">${s.label}</span>
-                            <span class="text-[11px] text-slate-400 ml-1">(${freeMembers.length}/4)</span>
+                    <div ${canEdit ? `onclick="toggleSessionAvailability('${s.id}')"` : ''}
+                        class="p-3 rounded-2xl border transition ${
+                            isSelected
+                                ? 'bg-rose-50/70 border-rose-400'
+                                : 'bg-slate-50/80 border-slate-200/70 hover:border-rose-300'
+                        } ${canEdit ? 'cursor-pointer' : ''}">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="${s.icon}" class="w-4 h-4 ${isSelected ? 'text-rose-600' : 'text-slate-500'}"></i>
+                                <span class="text-sm font-bold text-slate-800">Buổi ${s.label}</span>
+                                <span class="text-[11px] text-slate-400">(${s.timeHint})</span>
+                            </div>
+                            <span class="text-xs font-bold text-slate-600">${freeMembersInSlot.length}/4</span>
                         </div>
-                        <div class="flex flex-wrap gap-1 justify-end">${badges}</div>
+                        ${timeInputBoxHtml}
+                        ${memberChipsHtml}
                     </div>
                 `;
             }).join('');
 
             lucide.createIcons();
+        }
+
+        function updateDraftSessionTime(sessionId, field, value) {
+            if (!isOwnProfile()) return;
+            const sess = SESSIONS.find(s => s.id === sessionId);
+            if (!sess || !value) return;
+
+            const current = { ...(state.draftModalTimes[sessionId] || { start: sess.defaultStart, end: sess.defaultEnd }) };
+            let clamped = value;
+            if (clamped < sess.minTime) {
+                clamped = sess.minTime;
+                showToast(`Buổi ${sess.label} bắt đầu từ ${sess.minTime}!`, 'error');
+            } else if (clamped > sess.maxTime) {
+                clamped = sess.maxTime;
+                showToast(`Buổi ${sess.label} kết thúc lúc ${sess.maxTime}!`, 'error');
+            }
+
+            current[field] = clamped;
+            if (field === 'start' && current.start >= current.end) current.end = sess.maxTime;
+            else if (field === 'end' && current.end <= current.start) current.start = sess.minTime;
+
+            state.draftModalTimes[sessionId] = current;
+            renderDayModalContent();
+        }
+
+        function toggleSessionAvailability(sessionId) {
+            if (!isOwnProfile()) return;
+            const index = state.draftModalSessions.indexOf(sessionId);
+            if (index > -1) {
+                state.draftModalSessions.splice(index, 1);
+            } else {
+                state.draftModalSessions.push(sessionId);
+                if (!state.draftModalTimes[sessionId]) {
+                    const sess = SESSIONS.find(s => s.id === sessionId);
+                    state.draftModalTimes[sessionId] = { start: sess.defaultStart, end: sess.defaultEnd };
+                }
+            }
+            renderDayModalContent();
+        }
+
+        function toggleAllSessionsForActiveDay() {
+            if (!isOwnProfile() || !state.selectedModalDay) return;
+            state.draftModalSessions = state.draftModalSessions.length === SESSIONS.length
+                ? []
+                : SESSIONS.map(s => {
+                    if (!state.draftModalTimes[s.id]) {
+                        state.draftModalTimes[s.id] = { start: s.defaultStart, end: s.defaultEnd };
+                    }
+                    return s.id;
+                });
+            renderDayModalContent();
+        }
+
+        async function confirmDayModal() {
+            if (!state.selectedModalDay) {
+                closeDayModal();
+                return;
+            }
+            if (!isOwnProfile()) {
+                closeDayModal();
+                return;
+            }
+
+            for (const sid of state.draftModalSessions) {
+                const range = state.draftModalTimes[sid];
+                const check = isTimeWithinSession(sid, range?.start, range?.end);
+                if (!check.valid) {
+                    showToast(check.reason, 'error');
+                    return;
+                }
+            }
+
+            const day = state.selectedModalDay;
+            const dayKey = String(day);
+            const uid = state.loggedInUserId;
+            const nextUserAvail = { ...(state.currentMonthData.availability[uid] || {}) };
+            const nextUserTimes = { ...(state.currentMonthData.sessionTimes?.[uid] || {}) };
+
+            if (state.draftModalSessions.length > 0) {
+                nextUserAvail[dayKey] = [...state.draftModalSessions];
+                const dayTimesObj = {};
+                state.draftModalSessions.forEach(sid => {
+                    dayTimesObj[sid] = { ...state.draftModalTimes[sid] };
+                });
+                nextUserTimes[dayKey] = dayTimesObj;
+            } else {
+                delete nextUserAvail[dayKey];
+                delete nextUserTimes[dayKey];
+            }
+
+            const nextAvailability = { ...state.currentMonthData.availability, [uid]: nextUserAvail };
+            const nextSessionTimes = { ...(state.currentMonthData.sessionTimes || {}), [uid]: nextUserTimes };
+
+            state.currentMonthData.availability = nextAvailability;
+            state.currentMonthData.sessionTimes = nextSessionTimes;
+            closeDayModal();
+            renderAll();
+
+            await saveMonthPatch({ availability: nextAvailability, sessionTimes: nextSessionTimes });
+            showToast(`Đã lưu lịch & khung giờ rảnh ngày ${day}/${state.currentMonth}!`);
         }
 
         function toggleRotationModal() {
@@ -927,29 +1498,6 @@
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
-        }
-
-        function toggleSessionAvailability(day, sessionId) {
-            if (!isOwnProfile()) return;
-            const index = state.draftModalSessions.indexOf(sessionId);
-
-            if (index > -1) {
-                state.draftModalSessions.splice(index, 1);
-            } else {
-                state.draftModalSessions.push(sessionId);
-            }
-
-            renderDayModalContent();
-        }
-
-        function toggleAllSessionsForActiveDay() {
-            if (!isOwnProfile() || !state.selectedModalDay) return;
-
-            state.draftModalSessions = state.draftModalSessions.length === SESSIONS.length
-                ? []
-                : SESSIONS.map(s => s.id);
-
-            renderDayModalContent();
         }
 
         async function addFoodSuggestion(event) {
@@ -1007,30 +1555,55 @@
                 return;
             }
             const slotVal = document.getElementById('host-date-select').value;
-            const timeVal = document.getElementById('host-time-input').value;
+            const timeVal = parseValid24hTime(document.getElementById('host-time-input').value);
             const foodVal = document.getElementById('host-food-input').value.trim();
+            const addrVal = (document.getElementById('host-address-input')?.value || '').trim();
 
             if (!slotVal) {
                 showToast('Vui lòng chọn ngày và buổi đi chơi trước khi chốt!', 'error');
                 return;
             }
+            if (!timeVal) {
+                showToast('Vui lòng nhập giờ hẹn hợp lệ theo định dạng 24h (VD: 18:30)!', 'error');
+                return;
+            }
             if (!foodVal) {
-                showToast('Vui lòng nhập món ăn hoặc địa điểm!', 'error');
+                showToast('Vui lòng nhập món ăn chốt!', 'error');
                 return;
             }
 
             const [dayStr, sessionId] = slotVal.split('-');
-            await saveMonthPatch({
-                finalDecision: {
-                    isLocked: true,
-                    day: Number(dayStr),
-                    session: sessionId,
-                    time: timeVal || '18:30',
-                    food: foodVal
-                }
-            });
+            const nextDecision = {
+                isLocked: true,
+                day: Number(dayStr),
+                session: sessionId || 'toi',
+                time: timeVal,
+                food: foodVal,
+                address: addrVal
+            };
 
+            state.currentMonthData.finalDecision = nextDecision;
+            renderAll();
+            await saveMonthPatch({ finalDecision: nextDecision });
             showToast('🎉 Đã chốt kèo thành công!');
+        }
+
+        async function reopenHostControlPanel() {
+            const host = getHostForMonth(state.currentYear, state.currentMonth);
+            if (!isOwnProfile() || state.loggedInUserId !== host.id) return;
+            const currentDecision = state.currentMonthData.finalDecision || {};
+            const nextDecision = {
+                isLocked: false,
+                day: currentDecision.day ?? null,
+                session: currentDecision.session || 'toi',
+                time: currentDecision.time || '18:30',
+                food: currentDecision.food || '',
+                address: currentDecision.address || ''
+            };
+            state.currentMonthData.finalDecision = nextDecision;
+            renderAll();
+            await saveMonthPatch({ finalDecision: nextDecision });
+            showToast('Đã mở lại bảng chốt kèo!');
         }
 
         async function cancelFinalDecision() {
@@ -1040,13 +1613,15 @@
                 return;
             }
 
+            const validTime = parseValid24hTime(document.getElementById('host-time-input').value) || '18:30';
             await saveMonthPatch({
                 finalDecision: {
                     isLocked: false,
                     day: null,
                     session: 'toi',
-                    time: document.getElementById('host-time-input').value || '18:30',
-                    food: document.getElementById('host-food-input').value.trim() || ''
+                    time: validTime,
+                    food: document.getElementById('host-food-input').value.trim() || '',
+                    address: (document.getElementById('host-address-input')?.value || '').trim()
                 }
             });
 
@@ -1057,9 +1632,10 @@
             const d = state.currentMonthData.finalDecision;
             const host = getHostForMonth(state.currentYear, state.currentMonth);
             const sessObj = SESSIONS.find(s => s.id === d.session) || SESSIONS[2];
+            const foodWithAddr = [d.food, d.address].filter(Boolean).join(' • ') || 'Tùy chọn tại quán';
 
             const text = d.isLocked && d.day
-                ? `🎉 KÈO CHỐT THÁNG ${state.currentMonth}/${state.currentYear} (Host: ${host.name})\n📅 Thời gian: ${sessObj.label}, ngày ${d.day}/${state.currentMonth}/${state.currentYear} • ${d.time || '18:30'}\n🍽️ Món ăn: ${d.food || 'Tùy chọn tại quán'}`
+                ? `🎉 KÈO CHỐT THÁNG ${state.currentMonth}/${state.currentYear} (Host: ${host.name})\n📅 Thời gian: ${sessObj.label}, ngày ${d.day}/${state.currentMonth}/${state.currentYear} • ${d.time || '18:30'}\n🍽️ Món ăn & Địa điểm: ${foodWithAddr}`
                 : `📅 Lịch đi chơi Tháng ${state.currentMonth}/${state.currentYear} do ${host.name} phụ trách chốt kèo. Mọi người vào điền buổi rảnh và vote món nhé!`;
 
             const textArea = document.createElement('textarea');
@@ -1094,16 +1670,28 @@
         });
 
         window.selectInitialIdentity = selectInitialIdentity;
-        window.switchUser = switchUser;
+        window.reopenIdentityGate = reopenIdentityGate;
+        window.toggleUserDropdown = toggleUserDropdown;
+        window.selectDropdownUser = selectDropdownUser;
+        window.switchCalendarTab = switchCalendarTab;
         window.openDayModal = openDayModal;
         window.closeDayModal = closeDayModal;
         window.confirmDayModal = confirmDayModal;
         window.toggleSessionAvailability = toggleSessionAvailability;
         window.toggleAllSessionsForActiveDay = toggleAllSessionsForActiveDay;
+        window.updateDraftSessionTime = updateDraftSessionTime;
         window.addFoodSuggestion = addFoodSuggestion;
         window.toggleVoteFood = toggleVoteFood;
         window.deleteFood = deleteFood;
+        window.applyProposedSlot = applyProposedSlot;
+        window.handleHostTimeNumericInput = handleHostTimeNumericInput;
+        window.normalizeHostTime24h = normalizeHostTime24h;
+        window.toggleHostTimePicker = toggleHostTimePicker;
+        window.selectHostPickerPart = selectHostPickerPart;
+        window.saveMemberDayProposal = saveMemberDayProposal;
+        window.clearMemberDayProposal = clearMemberDayProposal;
         window.saveFinalDecision = saveFinalDecision;
+        window.reopenHostControlPanel = reopenHostControlPanel;
         window.cancelFinalDecision = cancelFinalDecision;
         window.copySummaryToClipboard = copySummaryToClipboard;
         window.toggleRotationModal = toggleRotationModal;
